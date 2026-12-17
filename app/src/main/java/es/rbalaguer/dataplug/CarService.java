@@ -212,6 +212,7 @@ public class CarService extends Service {
     }
 
     private void dongleLoop() {
+        int failures = 0;
         while (running && (carPresent || manual)) {
             BluetoothDevice dev = findPlug();
             String pin = Config.pin(this);
@@ -224,6 +225,13 @@ public class CarService extends Service {
             client = null;
             setLink("offline");
             if (!running || !(carPresent || manual)) break;
+            failures = ok ? 0 : failures + 1;
+            // si nos despertó el coche pero el plug no contesta, no insistir indefinidamente
+            if (!manual && failures >= 6) {
+                log(this, "El DataPlug no responde tras 6 intentos: dejo de intentarlo hasta la próxima conexión del coche.");
+                carPresent = false;
+                break;
+            }
             setPlug(ok ? "Conexión perdida, reintentando…" : plugStatus + " · reintentando…");
             SystemClock.sleep(ok ? 3000 : 10000);
         }

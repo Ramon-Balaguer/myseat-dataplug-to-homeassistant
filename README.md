@@ -103,6 +103,7 @@ with these entities (only the values your car actually sends are created):
 | `sensor.seat_caudal_aire` | g/s | |
 | `sensor.seat_acelerador_abs` / `sensor.seat_acelerador_rel` | % | |
 | `sensor.seat_carga_motor` | % | |
+| `sensor.seat_temp_catalizador` | °C | catalyst temperature |
 | `sensor.seat_ultima_lectura` | timestamp | time of the last value |
 | `binary_sensor.seat_conectado` | — | phone ↔ car link (connectivity) |
 
@@ -195,10 +196,13 @@ Values are sent **only when they change**. The dongle also sends status messages
 | `0x00020000` | vehicle speed (km/h) | `0x00040026` / `27` | throttle abs. / rel. (%) |
 | `0x00020030` | oil temperature, dashboard (°C) | `0x00050001` | battery voltage (V) |
 | `0x00070009` | days since last service | `0x00140001` | battery voltage, dashboard (V) |
-| `0x00070012` | km since last service | | |
+| `0x00070012` | km since last service | `0x00040029` | catalyst temperature (°C) |
 
-More objects arrive (service intervals in category `0x0007`, dashboard indicators in
-group 11, …); they are published under `dataplug/<id>/sin_identificar` until they are
+More objects arrive and are still being identified. Observations so far: `0x00070008`
+increases exactly with the odometer (a km counter), `0x00070006` decreases in 10 km
+steps and `0x00070007` by one per day (probably km / days to the next service),
+`0x00070000/01` = 365 / 15000 and `0x00070010/11` = 365 / 30000 (service intervals?).
+Dashboard indicators are expected in group 11. These objects are published under `dataplug/<id>/sin_identificar` until they are
 identified. Contributions welcome.
 
 ### 4. Activation and battery

@@ -52,6 +52,7 @@ public final class Signals {
         add(0x00040026, "acelerador_abs", "Acelerador (absoluto)", "%", null, "measurement");
         add(0x00040027, "acelerador_rel", "Acelerador (relativo)", "%", null, "measurement");
         add(0x00040005, "carga_motor", "Carga del motor", "%", null, "measurement");
+        add(0x00040029, "temp_catalizador", "Temperatura del catalizador", "°C", "temperature", "measurement");
     }
 
     public static Sig get(int url) { return ALL.get(url); }
