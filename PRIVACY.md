@@ -1,6 +1,6 @@
 # Privacy policy — DataPlug Bridge for Home Assistant
 
-*Last updated: 17 December 2026*
+*Last updated: 17 December 2026* · Also published at https://ramon-balaguer.github.io/privacy/
 
 DataPlug Bridge ("the app") reads data from your own vehicle through a DataPlug OBD
 Bluetooth dongle and sends it to an MQTT broker that **you** configure.

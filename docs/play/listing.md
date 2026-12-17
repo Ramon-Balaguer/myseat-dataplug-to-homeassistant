@@ -6,7 +6,7 @@
 - **Paquete:** `es.rbalaguer.dataplug`
 - **Categoría:** Auto y vehículos
 - **Precio:** gratis, sin anuncios ni compras
-- **Política de privacidad:** https://github.com/Ramon-Balaguer/myseat-dataplug-to-homeassistant/blob/main/PRIVACY.md
+- **Política de privacidad:** https://ramon-balaguer.github.io/privacy/
 - **Icono:** `icon-512.png` · **Gráfico destacado:** `feature-1024x500.png`
 
 ## Descripción breve (≤80)
