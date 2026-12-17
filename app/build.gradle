@@ -1,5 +1,9 @@
 plugins { id 'com.android.application' }
 
+// Firma de publicación: los datos van en ~/.gradle/gradle.properties (nunca en el repositorio):
+//   DATAPLUG_STORE_FILE, DATAPLUG_STORE_PASSWORD, DATAPLUG_KEY_ALIAS, DATAPLUG_KEY_PASSWORD
+def hasReleaseKey = project.hasProperty('DATAPLUG_STORE_FILE')
+
 android {
     namespace 'es.rbalaguer.dataplug'
     compileSdk 36
@@ -7,8 +11,28 @@ android {
         applicationId 'es.rbalaguer.dataplug'
         minSdk 30
         targetSdk 36
-        versionCode 14
-        versionName '0.9.1'
+        versionCode 15
+        versionName '1.0.0'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(DATAPLUG_STORE_FILE)
+                storePassword DATAPLUG_STORE_PASSWORD
+                keyAlias DATAPLUG_KEY_ALIAS
+                keyPassword DATAPLUG_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            manifestPlaceholders = [diagExported: 'true']
+        }
+        release {
+            manifestPlaceholders = [diagExported: 'false']
+            if (hasReleaseKey) signingConfig signingConfigs.release
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -18,4 +42,5 @@ android {
 
 dependencies {
     implementation 'org.bouncycastle:bctls-jdk18on:1.80'
+    implementation 'androidx.car.app:app:1.8.0'
 }

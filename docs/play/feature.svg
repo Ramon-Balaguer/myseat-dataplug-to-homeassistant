@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#1B4F8A"/>
+  <g transform="translate(40,110) scale(2.6) translate(-18,-18)">
+    <path d="M36,52 L72,52 L66,74 L42,74 Z" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#FFFFFF">
+      <circle cx="43.5" cy="59" r="2.2"/><circle cx="50.5" cy="59" r="2.2"/><circle cx="57.5" cy="59" r="2.2"/><circle cx="64.5" cy="59" r="2.2"/>
+      <circle cx="47" cy="67" r="2.2"/><circle cx="54" cy="67" r="2.2"/><circle cx="61" cy="67" r="2.2"/>
+    </g>
+    <path d="M48.34,40.34 A8,8 0 0,1 59.66,40.34 M44.1,36.1 A14,14 0 0,1 63.9,36.1 M39.86,31.86 A20,20 0 0,1 68.14,31.86"
+          fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="300" y="225" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="bold" fill="#FFFFFF">DataPlug Bridge</text>
+  <text x="302" y="285" font-family="DejaVu Sans, sans-serif" font-size="30" fill="#DCE8F5">Los datos de tu coche en Home Assistant</text>
+  <text x="302" y="335" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#B9CFE6">Combustible · autonomía · consumo · batería</text>
+</svg>

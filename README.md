@@ -1,4 +1,6 @@
-# My SEAT DataPlug → Home Assistant
+# DataPlug Bridge for Home Assistant
+
+*(My SEAT DataPlug → Home Assistant)*
 
 An Android app that talks to the **SEAT DataPlug** (the Bluetooth OBD dongle made by
 TEXA for the retired *My SEAT* / *SEAT ConnectApp* apps), reads live data from the car
@@ -23,6 +25,9 @@ the **BT PIN printed on the dongle's label / box**.
 - **Automatic start**: when the phone connects to the car's Bluetooth (head unit), a
   foreground service starts, connects to the DataPlug and keeps reading until the
   ignition goes off. No buttons to press.
+- **Android Auto**: a screen with the connection status and the main values (IoT
+  category). For sideloaded builds enable *Unknown sources* in Android Auto's developer
+  settings.
 - **Home Assistant via MQTT discovery**: a `SEAT` device appears with one sensor per
   value, a `Connected` binary sensor and a `Last reading` timestamp.
 - **Works offline**: values are stored on the phone and published as soon as the broker
@@ -61,9 +66,9 @@ The UI is in Spanish; the code is small and easy to translate.
 3. Open **Ajustes** (Settings) and fill in:
    - **BT PIN** from the label.
    - **Bluetooth del coche**: pick your car's head unit (the device the phone connects
-     to when you get in the car). This is the trigger for the automatic start.
-   - **Segundo plano → Permitir**: exempt the app from battery optimisation so Android
-     lets it start in the background.
+     to when you get in the car) and accept the system's *associate* dialog
+     (Companion Device Manager). This is what lets the app start by itself in the
+     background when you get in the car.
    - **MQTT**: broker host, port (1883), user and password.
 4. Turn the ignition on. The notification *SEAT · Conectado al coche* appears and values
    start flowing. You can also press **Conectar ahora** to connect manually.
@@ -215,8 +220,10 @@ is on. When the head unit disconnects, it closes the session, publishes the fina
 and stops. Anything not yet published is sent later by a `JobScheduler` job that waits
 for network.
 
-Starting a foreground service from the background requires the app to be exempt from
-battery optimisation (Settings → *Segundo plano → Permitir*).
+Starting a foreground service from the background is allowed because the car's
+Bluetooth is associated with the app through **Companion Device Manager**
+(`REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND`). The association also
+lets the system notify `CarPresenceService` when the car appears or disappears.
 
 ## Building
 
@@ -227,9 +234,22 @@ Requirements: JDK 17 and the Android SDK (platform 36). Then:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Or open the project in Android Studio. There are no dependencies apart from
-`org.bouncycastle:bctls-jdk18on`; the UI uses plain Android views and the MQTT client is
-a small built‑in implementation (`Mqtt.java`).
+Or open the project in Android Studio. Dependencies: `org.bouncycastle:bctls-jdk18on`
+(TLS‑PSK/SRP) and `androidx.car.app:app` (Android Auto). The UI uses plain Android views
+and the MQTT client is a small built‑in implementation (`Mqtt.java`).
+
+Release bundle for Google Play: put the upload key in `~/.gradle/gradle.properties`
+(never in the repository) and run `./gradlew bundleRelease`:
+
+```properties
+DATAPLUG_STORE_FILE=/path/to/upload.keystore
+DATAPLUG_STORE_PASSWORD=…
+DATAPLUG_KEY_ALIAS=upload
+DATAPLUG_KEY_PASSWORD=…
+```
+
+Store listing texts and graphics are in [`docs/play`](docs/play); the privacy policy is
+[`PRIVACY.md`](PRIVACY.md).
 
 ### Project layout
 
@@ -238,6 +258,8 @@ a small built‑in implementation (`Mqtt.java`).
 | `DongleClient.java` | Bluetooth SPP + TLS‑PSK/SRP + protobuf subscribe/decode |
 | `CarService.java` | foreground service: dongle loop, MQTT loop, notification, log |
 | `BtReceiver.java` | car Bluetooth connected/disconnected → start/stop |
+| `CarPresenceService.java` | Companion Device Manager presence of the associated car |
+| `CarDataService.java`, `ValuesScreen.java` | Android Auto screen |
 | `Sync.java`, `Mqtt.java` | HA discovery, state JSON, minimal MQTT 3.1.1 client |
 | `Store.java` | last values + SQLite history (`historico.db`) |
 | `FlushJob.java` | sends pending data when the network comes back |
@@ -263,7 +285,6 @@ log in an issue (remove your PIN first).
   original library), but that path is not implemented yet. Writing to control units
   (coding/adaptations) is intentionally out of scope.
 - Several object ids are still unnamed (see `sin_identificar`).
-- Android Auto screen.
 - iOS: the dongle also speaks BLE; not implemented here.
 
 ## Security and privacy

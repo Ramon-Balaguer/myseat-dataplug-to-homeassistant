@@ -110,7 +110,7 @@ public class CarService extends Service {
         PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, "coche")
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-                .setContentTitle("SEAT · " + plugStatus)
+                .setContentTitle("DataPlug · " + plugStatus)
                 .setContentText("MQTT: " + mqttStatus)
                 .setOngoing(true)
                 .setContentIntent(pi)

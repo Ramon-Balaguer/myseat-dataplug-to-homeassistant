@@ -7,6 +7,11 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.companion.AssociationInfo;
+import android.companion.AssociationRequest;
+import android.companion.BluetoothDeviceFilter;
+import android.companion.CompanionDeviceManager;
+import android.content.IntentSender;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -18,7 +23,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
@@ -143,7 +147,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
         carView = new TextView(this);
         settingsBox.addView(row(carView, btn("Elegir", v -> chooseCar())));
         bgView = new TextView(this);
-        settingsBox.addView(row(bgView, btn("Permitir", v -> askBattery())));
+        settingsBox.addView(row(bgView, btn("Asociar", v -> associateCar())));
         settingsBox.addView(section("Combustible (para el consumo calculado)"));
         fuelBtn = btn("", v -> {
             String f = "diesel".equals(Config.fuel(this)) ? "gasolina" : "diesel";
@@ -195,6 +199,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
 
     /** Control remoto por adb: am start -n es.rbalaguer.dataplug/.MainActivity --es auto manual|stop */
     private void handleAuto(Intent i) {
+        if (!BuildConfig.DEBUG) return;
         String a = i == null ? null : i.getStringExtra("auto");
         if (a == null) return;
         i.removeExtra("auto");
@@ -259,19 +264,78 @@ public class MainActivity extends Activity implements CarService.UiListener {
                 .setItems(names, (dlg, i) -> {
                     Config.p(this).edit().putString("car_addr", l.get(i).getAddress()).putString("car_name", l.get(i).getName()).apply();
                     refreshStatus();
+                    associateCar();
                 })
                 .show();
     }
 
-    private boolean batteryOk() {
-        PowerManager pm = getSystemService(PowerManager.class);
-        return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+    /** ¿Está el Bluetooth del coche asociado con la app (Companion Device Manager)? */
+    @SuppressWarnings("deprecation")
+    private boolean associated() {
+        String addr = Config.carAddr(this);
+        CompanionDeviceManager cdm = getSystemService(CompanionDeviceManager.class);
+        if (addr == null || cdm == null) return false;
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                for (AssociationInfo ai : cdm.getMyAssociations()) {
+                    if (ai.getDeviceMacAddress() != null && addr.equalsIgnoreCase(ai.getDeviceMacAddress().toString())) return true;
+                }
+            } else {
+                for (String a : cdm.getAssociations()) if (addr.equalsIgnoreCase(a)) return true;
+            }
+        } catch (Exception ignored) { }
+        return false;
     }
 
-    @SuppressLint("BatteryLife")
-    private void askBattery() {
-        if (batteryOk()) return;
-        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+    /**
+     * Asocia el Bluetooth del coche. Así Android permite que la app arranque sola en segundo
+     * plano cuando el coche se conecta, y avisa de su presencia a CarPresenceService.
+     */
+    private void associateCar() {
+        String addr = Config.carAddr(this);
+        if (addr == null) { chooseCar(); return; }
+        if (associated()) { observeCar(); refreshStatus(); return; }
+        CompanionDeviceManager cdm = getSystemService(CompanionDeviceManager.class);
+        AssociationRequest req = new AssociationRequest.Builder()
+                .addDeviceFilter(new BluetoothDeviceFilter.Builder().setAddress(addr).build())
+                .setSingleDevice(true)
+                .build();
+        cdm.associate(req, new CompanionDeviceManager.Callback() {
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onDeviceFound(IntentSender sender) { launch(sender); }
+            @Override public void onAssociationPending(IntentSender sender) { launch(sender); }
+            @Override public void onAssociationCreated(AssociationInfo info) { h.post(() -> { observeCar(); refreshStatus(); }); }
+            @Override public void onFailure(CharSequence error) {
+                CarService.log(MainActivity.this, "No se pudo asociar el coche: " + error);
+                h.post(() -> bgView.setText("No se pudo asociar (¿coche encendido y cerca?)"));
+            }
+        }, null);
+    }
+
+    private void launch(IntentSender sender) {
+        try {
+            startIntentSenderForResult(sender, 2, null, 0, 0, 0);
+        } catch (IntentSender.SendIntentException e) {
+            CarService.log(this, "No se pudo mostrar la asociación: " + e);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == 2 && result == RESULT_OK) { observeCar(); refreshStatus(); }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void observeCar() {
+        String addr = Config.carAddr(this);
+        if (addr == null) return;
+        try {
+            getSystemService(CompanionDeviceManager.class).startObservingDevicePresence(addr);
+        } catch (Exception e) {
+            CarService.log(this, "Sin aviso de presencia del sistema: " + e.getMessage());
+        }
     }
 
     private void askPermissions() {
@@ -299,7 +363,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
         String car = Config.carName(this);
         carView.setText(car == null ? "Sin elegir" : car);
         fuelBtn.setText("diesel".equals(Config.fuel(this)) ? "Diésel (cálculo orientativo) · cambiar" : "Gasolina · cambiar");
-        bgView.setText(batteryOk() ? "Segundo plano: permitido" : "Segundo plano: NO permitido");
+        bgView.setText(associated() ? "Arranque automático: activado" : "Arranque automático: falta asociar el coche");
     }
 
     private void buildValues() {
