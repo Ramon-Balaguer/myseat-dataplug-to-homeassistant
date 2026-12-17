@@ -1,0 +1,352 @@
+package es.rbalaguer.dataplug;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@SuppressLint({"MissingPermission", "SetTextI18n"})
+public class MainActivity extends Activity implements CarService.UiListener {
+
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private TextView plugView, mqttView, carView, bgView, logView;
+    private EditText pinEdit, hostEdit, portEdit, userEdit, passEdit;
+    private LinearLayout valuesBox, settingsBox;
+    private ScrollView logScroll;
+    private final Map<Integer, TextView> rows = new HashMap<>();
+
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+    private Button btn(String t, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(t);
+        b.setAllCaps(false);
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    private LinearLayout row(View... vs) {
+        LinearLayout l = new LinearLayout(this);
+        for (View v : vs) l.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return l;
+    }
+
+    private EditText field(String hint, String value, int type) {
+        EditText e = new EditText(this);
+        e.setHint(hint);
+        e.setText(value);
+        e.setSingleLine(true);
+        e.setInputType(type);
+        return e;
+    }
+
+    private TextView section(String t) {
+        TextView tv = new TextView(this);
+        tv.setText(t);
+        tv.setTextSize(13);
+        tv.setTextColor(0xFFC3C2B7);
+        tv.setPadding(0, dp(12), 0, dp(2));
+        return tv;
+    }
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+            v.setPadding(i.left + dp(12), i.top + dp(4), i.right + dp(12), i.bottom + dp(4));
+            return WindowInsets.CONSUMED;
+        });
+        ScrollView sv = new ScrollView(this);
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(c);
+        root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        plugView = new TextView(this);
+        plugView.setTextSize(17);
+        plugView.setTypeface(Typeface.DEFAULT_BOLD);
+        c.addView(plugView);
+        mqttView = new TextView(this);
+        c.addView(mqttView);
+        c.addView(row(
+                btn("Conectar ahora", v -> { saveSettings(); CarService.start(this, CarService.ACTION_MANUAL); }),
+                btn("Desconectar", v -> CarService.start(this, CarService.ACTION_STOP))));
+
+        c.addView(section("DATOS · toca uno para ver su histórico"));
+        valuesBox = new LinearLayout(this);
+        valuesBox.setOrientation(LinearLayout.VERTICAL);
+        c.addView(valuesBox);
+
+        Button toggleSettings = btn("Ajustes", null);
+        c.addView(toggleSettings);
+        settingsBox = new LinearLayout(this);
+        settingsBox.setOrientation(LinearLayout.VERTICAL);
+        settingsBox.setVisibility(View.GONE);
+        toggleSettings.setOnClickListener(v -> settingsBox.setVisibility(settingsBox.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        c.addView(settingsBox);
+
+        SharedPreferences p = Config.p(this);
+        settingsBox.addView(section("DataPlug"));
+        pinEdit = field("BT PIN de la etiqueta", Config.pin(this), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        settingsBox.addView(pinEdit);
+        settingsBox.addView(section("Activación: Bluetooth del coche"));
+        carView = new TextView(this);
+        settingsBox.addView(row(carView, btn("Elegir", v -> chooseCar())));
+        bgView = new TextView(this);
+        settingsBox.addView(row(bgView, btn("Permitir", v -> askBattery())));
+        settingsBox.addView(section("MQTT"));
+        hostEdit = field("broker (IP o nombre)", Config.mqttHost(this), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        portEdit = field("puerto", String.valueOf(Config.mqttPort(this)), InputType.TYPE_CLASS_NUMBER);
+        settingsBox.addView(row(hostEdit, portEdit));
+        userEdit = field("usuario", Config.mqttUser(this), InputType.TYPE_CLASS_TEXT);
+        passEdit = field("contraseña", Config.mqttPass(this), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        settingsBox.addView(row(userEdit, passEdit));
+        settingsBox.addView(btn("Guardar ajustes", v -> { saveSettings(); refreshStatus(); }));
+        settingsBox.addView(btn("Diagnóstico avanzado", v -> startActivity(new Intent(this, DiagActivity.class))));
+
+        logScroll = new ScrollView(this);
+        logView = new TextView(this);
+        logView.setTypeface(Typeface.MONOSPACE);
+        logView.setTextSize(10);
+        logView.setTextIsSelectable(true);
+        logView.setTextColor(Color.rgb(200, 230, 200));
+        logView.setBackgroundColor(Color.rgb(16, 20, 16));
+        logView.setPadding(dp(4), dp(4), dp(4), dp(4));
+        logScroll.addView(logView);
+        logScroll.setVisibility(View.GONE);
+        Button tl = btn("Ver registro", null);
+        tl.setOnClickListener(v -> {
+            boolean show = logScroll.getVisibility() != View.VISIBLE;
+            if (show) loadLog();
+            logScroll.setVisibility(show ? View.VISIBLE : View.GONE);
+            tl.setText(show ? "Ocultar registro" : "Ver registro");
+        });
+        root.addView(row(tl, btn("Compartir registro", v -> shareLog())));
+        root.addView(logScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(220)));
+
+        setContentView(root);
+        autoPickCar();
+        askPermissions();
+        handleAuto(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        handleAuto(i);
+    }
+
+    /** Control remoto por adb: am start -n es.rbalaguer.dataplug/.MainActivity --es auto manual|stop */
+    private void handleAuto(Intent i) {
+        String a = i == null ? null : i.getStringExtra("auto");
+        if (a == null) return;
+        i.removeExtra("auto");
+        if (a.equals("manual")) CarService.start(this, CarService.ACTION_MANUAL);
+        else if (a.equals("stop")) CarService.start(this, CarService.ACTION_STOP);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        CarService.ui = this;
+        buildValues();
+        refreshStatus();
+    }
+
+    @Override
+    protected void onPause() {
+        if (CarService.ui == this) CarService.ui = null;
+        super.onPause();
+    }
+
+    // ------------------------------------------------------------------ ajustes
+
+    private void saveSettings() {
+        int port = 1883;
+        try { port = Integer.parseInt(portEdit.getText().toString().trim()); } catch (NumberFormatException ignored) { }
+        Config.p(this).edit()
+                .putString("pin", pinEdit.getText().toString().trim().toUpperCase())
+                .putString("mqtt_host", hostEdit.getText().toString().trim())
+                .putInt("mqtt_port", port)
+                .putString("mqtt_user", userEdit.getText().toString().trim())
+                .putString("mqtt_pass", passEdit.getText().toString())
+                .apply();
+    }
+
+    private List<BluetoothDevice> bonded() {
+        List<BluetoothDevice> l = new ArrayList<>();
+        BluetoothManager bm = getSystemService(BluetoothManager.class);
+        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+        if (ad == null || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) return l;
+        l.addAll(ad.getBondedDevices());
+        return l;
+    }
+
+    private void autoPickCar() {
+        if (Config.carAddr(this) != null) return;
+        for (BluetoothDevice d : bonded()) {
+            String n = d.getName();
+            if (n != null && n.toUpperCase().startsWith("SEAT") && !n.startsWith("DP_")) {
+                Config.p(this).edit().putString("car_addr", d.getAddress()).putString("car_name", n).apply();
+                return;
+            }
+        }
+    }
+
+    private void chooseCar() {
+        List<BluetoothDevice> l = bonded();
+        String[] names = new String[l.size()];
+        for (int i = 0; i < l.size(); i++) names[i] = l.get(i).getName() + "  (" + l.get(i).getAddress() + ")";
+        new AlertDialog.Builder(this)
+                .setTitle("Bluetooth del coche")
+                .setItems(names, (dlg, i) -> {
+                    Config.p(this).edit().putString("car_addr", l.get(i).getAddress()).putString("car_name", l.get(i).getName()).apply();
+                    refreshStatus();
+                })
+                .show();
+    }
+
+    private boolean batteryOk() {
+        PowerManager pm = getSystemService(PowerManager.class);
+        return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+    }
+
+    @SuppressLint("BatteryLife")
+    private void askBattery() {
+        if (batteryOk()) return;
+        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+    }
+
+    private void askPermissions() {
+        List<String> need = new ArrayList<>();
+        for (String p : new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN,
+                Build.VERSION.SDK_INT >= 33 ? Manifest.permission.POST_NOTIFICATIONS : null}) {
+            if (p != null && checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);
+        }
+        if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), 1);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        autoPickCar();
+        refreshStatus();
+    }
+
+    // ------------------------------------------------------------------ estado y valores
+
+    private void refreshStatus() {
+        plugView.setText(CarService.instance != null ? CarService.plugStatus : "Esperando al coche");
+        mqttView.setText("MQTT: " + (CarService.instance != null ? CarService.mqttStatus
+                : Store.get(this).dirty() ? "datos pendientes de enviar" : "al día"));
+        String car = Config.carName(this);
+        carView.setText(car == null ? "Sin elegir" : car);
+        bgView.setText(batteryOk() ? "Segundo plano: permitido" : "Segundo plano: NO permitido");
+    }
+
+    private void buildValues() {
+        valuesBox.removeAllViews();
+        rows.clear();
+        Map<Integer, Float> vals = Store.get(this).values();
+        for (Signals.Sig s : Signals.ALL.values()) {
+            Float v = vals.get(s.url);
+            if (v == null) continue;
+            valueRow(s.url).setText(s.name + ":  " + Signals.fmtWithUnit(s.url, v));
+        }
+        if (rows.isEmpty()) {
+            TextView tv = new TextView(this);
+            tv.setText("Todavía no hay datos. Pon el contacto y pulsa «Conectar ahora».");
+            valuesBox.addView(tv);
+        }
+    }
+
+    private TextView valueRow(int url) {
+        TextView tv = rows.get(url);
+        if (tv != null) return tv;
+        tv = new TextView(this);
+        tv.setTextSize(17);
+        tv.setPadding(0, dp(6), 0, dp(6));
+        tv.setOnClickListener(v -> startActivity(new Intent(this, ChartActivity.class).putExtra("url", url)));
+        rows.put(url, tv);
+        valuesBox.addView(tv);
+        return tv;
+    }
+
+    @Override public void onStatus() { h.post(this::refreshStatus); }
+
+    @Override
+    public void onValue(int url, float v) {
+        Signals.Sig s = Signals.get(url);
+        if (s == null) return;
+        h.post(() -> {
+            if (!rows.containsKey(url)) { buildValues(); return; }
+            rows.get(url).setText(s.name + ":  " + Signals.fmtWithUnit(url, v));
+        });
+    }
+
+    @Override
+    public void onLog(String line) {
+        h.post(() -> {
+            if (logScroll.getVisibility() != View.VISIBLE) return;
+            logView.append(line + "\n");
+            logScroll.post(() -> logScroll.fullScroll(View.FOCUS_DOWN));
+        });
+    }
+
+    private String readLog() {
+        File f = new File(getFilesDir(), "servicio.log");
+        try (FileInputStream in = new FileInputStream(f)) {
+            String s = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return s.length() > 100_000 ? s.substring(s.length() - 100_000) : s;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void loadLog() {
+        logView.setText(readLog());
+        logScroll.post(() -> logScroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private void shareLog() {
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, readLog());
+        startActivity(Intent.createChooser(i, "Compartir registro"));
+    }
+}

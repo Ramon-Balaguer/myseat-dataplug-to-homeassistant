@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'es.rbalaguer.dataplug'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'es.rbalaguer.dataplug'
+        minSdk 30
+        targetSdk 36
+        versionCode 12
+        versionName '0.8.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'org.bouncycastle:bctls-jdk18on:1.80'
+}

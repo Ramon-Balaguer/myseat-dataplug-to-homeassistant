@@ -1,0 +1,64 @@
+package es.rbalaguer.dataplug;
+
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/** Catálogo de datos del DataPlug (ids según OpenPlug, research/notes/live_protocol.md). */
+public final class Signals {
+    public static final class Sig {
+        public final int url;
+        public final String key, name, unit, deviceClass, stateClass;
+        Sig(int url, String key, String name, String unit, String deviceClass, String stateClass) {
+            this.url = url; this.key = key; this.name = name; this.unit = unit;
+            this.deviceClass = deviceClass; this.stateClass = stateClass;
+        }
+    }
+
+    /** En el orden en que se muestran. */
+    public static final Map<Integer, Sig> ALL = new LinkedHashMap<>();
+
+    private static void add(int url, String key, String name, String unit, String dc, String sc) {
+        ALL.put(url, new Sig(url, key, name, unit, dc, sc));
+    }
+
+    static {
+        add(0x00020004, "odometro", "Cuentakilómetros", "km", "distance", "total_increasing");
+        add(0x00020002, "combustible", "Combustible en el depósito", "L", "volume_storage", "measurement");
+        add(0x00020001, "nivel_combustible", "Nivel de combustible", "%", null, "measurement");
+        add(0x00020005, "autonomia", "Autonomía", "km", "distance", "measurement");
+        add(0x0002001a, "consumo_medio", "Consumo medio", "L/100km", null, "measurement");
+        add(0x00020009, "consumo_instantaneo", "Consumo instantáneo", "L/h", null, "measurement");
+        add(0x00020000, "velocidad", "Velocidad", "km/h", "speed", "measurement");
+        add(0x00040000, "rpm", "Régimen del motor", "rpm", null, "measurement");
+        add(0x00040001, "temp_refrigerante", "Temperatura del refrigerante", "°C", "temperature", "measurement");
+        add(0x00020030, "temp_aceite_cuadro", "Temperatura del aceite (cuadro)", "°C", "temperature", "measurement");
+        add(0x0004000f, "temp_aceite", "Temperatura del aceite", "°C", "temperature", "measurement");
+        add(0x00020006, "temp_exterior", "Temperatura exterior", "°C", "temperature", "measurement");
+        add(0x00050001, "bateria", "Tensión de batería", "V", "voltage", "measurement");
+        add(0x00140001, "bateria_cuadro", "Tensión de batería (cuadro)", "V", "voltage", "measurement");
+        add(0x00070009, "dias_revision", "Días desde la última revisión", "d", "duration", "measurement");
+        add(0x00070012, "km_revision", "Km desde la última revisión", "km", "distance", "measurement");
+        add(0x0004000c, "presion_admision", "Presión de admisión", "kPa", "pressure", "measurement");
+        add(0x0004000d, "temp_admision", "Temperatura de admisión", "°C", "temperature", "measurement");
+        add(0x0004000e, "caudal_aire", "Caudal de aire", "g/s", null, "measurement");
+        add(0x00040016, "presion_turbo", "Presión de sobrealimentación", "kPa", "pressure", "measurement");
+        add(0x00040026, "acelerador_abs", "Acelerador (absoluto)", "%", null, "measurement");
+        add(0x00040027, "acelerador_rel", "Acelerador (relativo)", "%", null, "measurement");
+        add(0x00040005, "carga_motor", "Carga del motor", "%", null, "measurement");
+    }
+
+    public static Sig get(int url) { return ALL.get(url); }
+
+    public static String fmt(double v) {
+        if (v == Math.rint(v) && Math.abs(v) < 1e9) return String.valueOf((long) v);
+        return String.format(Locale.US, "%.2f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+
+    public static String fmtWithUnit(int url, double v) {
+        Sig s = get(url);
+        return fmt(v) + (s == null || s.unit.isEmpty() ? "" : " " + s.unit);
+    }
+
+    private Signals() { }
+}
