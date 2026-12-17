@@ -57,6 +57,18 @@ public final class Store extends SQLiteOpenHelper {
         return m;
     }
 
+    /** Objetos que el plug declara pero para los que el coche no da datos. */
+    public synchronized void markNoData(int url) {
+        java.util.Set<String> set = new java.util.HashSet<>(sp.getStringSet("nodata", new java.util.HashSet<>()));
+        if (set.add(String.valueOf(url))) sp.edit().putStringSet("nodata", set).apply();
+    }
+
+    public java.util.Set<Integer> noData() {
+        java.util.Set<Integer> r = new java.util.TreeSet<>();
+        for (String x : sp.getStringSet("nodata", new java.util.HashSet<>())) r.add(Integer.parseInt(x));
+        return r;
+    }
+
     public long time(int url) { return sp.getLong("t_" + url, 0); }
     public long lastUpdate() { return sp.getLong("last", 0); }
     public boolean dirty() { return sp.getBoolean("dirty", false); }

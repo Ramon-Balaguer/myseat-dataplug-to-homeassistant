@@ -180,13 +180,36 @@ public class CarService extends Service {
                 CarService.log(CarService.this, String.format(Locale.ROOT, "Dato sin identificar 0x%08X = %s%s",
                         url, Signals.fmt(v), state != 0 ? " (estado " + state + ")" : ""));
             }
-            if (state != 0) return;
-            Store.get(CarService.this).put(url, v, System.currentTimeMillis());
+            Store st = Store.get(CarService.this);
+            if (state != 0) { if (state == 4) st.markNoData(url); return; }
+            long now = System.currentTimeMillis();
+            st.put(url, v, now);
             UiListener u = ui;
             if (u != null) u.onValue(url, v);
+            if (url == Signals.URL_MAF || url == Signals.URL_SPEED) computeConsumption(st, now);
         }
         @Override public void log(String s) { CarService.log(CarService.this, s); }
     };
+
+    /** Consumo instantáneo a partir del caudal de aire (g/s) y la velocidad. */
+    private void computeConsumption(Store st, long now) {
+        Float maf = st.values().get(Signals.URL_MAF);
+        if (maf == null) return;
+        boolean diesel = "diesel".equals(Config.fuel(this));
+        // relación aire/combustible y densidad (g/L); en diésel es solo orientativo
+        double afr = diesel ? 22.0 : 14.7, density = diesel ? 832 : 745;
+        float lh = (float) (maf * 3600.0 / (afr * density));
+        st.put(Signals.CALC_LH, lh, now);
+        Float speed = st.values().get(Signals.URL_SPEED);
+        if (speed != null && speed > 3) {
+            float l100 = Math.min(99.9f, lh / speed * 100f);
+            st.put(Signals.CALC_L100, l100, now);
+            UiListener u = ui;
+            if (u != null) u.onValue(Signals.CALC_L100, l100);
+        }
+        UiListener u = ui;
+        if (u != null) { u.onValue(Signals.CALC_LH, lh); }
+    }
 
     private void dongleLoop() {
         while (running && (carPresent || manual)) {

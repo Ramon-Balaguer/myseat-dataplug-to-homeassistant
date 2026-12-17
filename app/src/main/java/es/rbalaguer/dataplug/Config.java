@@ -20,6 +20,8 @@ public final class Config {
     static String carName(Context c) { return p(c).getString("car_name", null); }
     static String plugAddr(Context c) { return p(c).getString("plug_addr", null); }
     static String plugName(Context c) { return p(c).getString("plug_name", null); }
+    /** "gasolina" o "diesel". */
+    static String fuel(Context c) { return p(c).getString("fuel", "gasolina"); }
     static String mqttHost(Context c) { return p(c).getString("mqtt_host", ""); }
     static int mqttPort(Context c) { return p(c).getInt("mqtt_port", 1883); }
     static String mqttUser(Context c) { return p(c).getString("mqtt_user", "seat"); }

@@ -15,6 +15,10 @@ public final class Signals {
         }
     }
 
+    /** Valores calculados en el móvil (no vienen del DataPlug). */
+    public static final int CALC_LH = 0x7F000001, CALC_L100 = 0x7F000002;
+    public static final int URL_SPEED = 0x00020000, URL_MAF = 0x0004000e;
+
     /** En el orden en que se muestran. */
     public static final Map<Integer, Sig> ALL = new LinkedHashMap<>();
 
@@ -29,6 +33,8 @@ public final class Signals {
         add(0x00020005, "autonomia", "Autonomía", "km", "distance", "measurement");
         add(0x0002001a, "consumo_medio", "Consumo medio", "L/100km", null, "measurement");
         add(0x00020009, "consumo_instantaneo", "Consumo instantáneo", "L/h", null, "measurement");
+        add(CALC_LH, "consumo_calc_lh", "Consumo instantáneo (calculado)", "L/h", null, "measurement");
+        add(CALC_L100, "consumo_calc_l100", "Consumo instantáneo (calculado, L/100 km)", "L/100km", null, "measurement");
         add(0x00020000, "velocidad", "Velocidad", "km/h", "speed", "measurement");
         add(0x00040000, "rpm", "Régimen del motor", "rpm", null, "measurement");
         add(0x00040001, "temp_refrigerante", "Temperatura del refrigerante", "°C", "temperature", "measurement");

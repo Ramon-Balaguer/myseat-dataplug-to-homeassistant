@@ -29,6 +29,14 @@ the **BT PIN printed on the dongle's label / box**.
   is reachable again (home Wi‑Fi, VPN such as Tailscale, …).
 - **History and charts in the app**: tap any value to see its chart (1 h, 24 h, 7 d,
   30 d, 1 year) with a touch read‑out and the list of recorded values.
+- **Calculated instantaneous consumption**: many cars report the instantaneous
+  consumption as "no data", so the app derives it from the intake air mass flow:
+  `L/h = MAF[g/s] × 3600 / (AFR × fuel density)` with AFR 14.7 and 745 g/L for petrol
+  (diesel can be selected, but the result is only indicative because diesel engines run
+  with a variable air/fuel ratio), and `L/100 km = L/h ÷ speed × 100`.
+- **Unidentified data** section in the app: every object the dongle sends that is not in
+  the catalogue yet, with its value, time and chart, plus the objects your car reports
+  as "no data". Useful to identify them by comparing with the dashboard.
 - **Diagnostics screen** (Settings → *Diagnóstico avanzado*) to explore the dongle:
   SDP/UUIDs, RFCOMM channels, a TLS cipher-suite scanner, PSK identity search, GATT…
 
@@ -80,7 +88,9 @@ with these entities (only the values your car actually sends are created):
 | `sensor.seat_nivel_combustible` | % | |
 | `sensor.seat_autonomia` | km | range |
 | `sensor.seat_consumo_medio` | L/100km | |
-| `sensor.seat_consumo_instantaneo` | L/h | |
+| `sensor.seat_consumo_instantaneo` | L/h | only if the car provides it (many don't) |
+| `sensor.seat_consumo_calc_lh` | L/h | calculated on the phone from air mass flow |
+| `sensor.seat_consumo_calc_l100` | L/100km | calculated: L/h ÷ speed (above 3 km/h) |
 | `sensor.seat_velocidad` | km/h | |
 | `sensor.seat_rpm` | rpm | |
 | `sensor.seat_temp_refrigerante` | °C | coolant |

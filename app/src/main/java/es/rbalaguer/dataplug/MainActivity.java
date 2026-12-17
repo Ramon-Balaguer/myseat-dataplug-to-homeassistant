@@ -45,7 +45,8 @@ public class MainActivity extends Activity implements CarService.UiListener {
     private final Handler h = new Handler(Looper.getMainLooper());
     private TextView plugView, mqttView, carView, bgView, logView;
     private EditText pinEdit, hostEdit, portEdit, userEdit, passEdit;
-    private LinearLayout valuesBox, settingsBox;
+    private LinearLayout valuesBox, settingsBox, unknownBox;
+    private Button fuelBtn;
     private ScrollView logScroll;
     private final Map<Integer, TextView> rows = new HashMap<>();
 
@@ -114,6 +115,18 @@ public class MainActivity extends Activity implements CarService.UiListener {
         valuesBox.setOrientation(LinearLayout.VERTICAL);
         c.addView(valuesBox);
 
+        Button toggleUnknown = btn("Datos sin identificar", null);
+        c.addView(toggleUnknown);
+        unknownBox = new LinearLayout(this);
+        unknownBox.setOrientation(LinearLayout.VERTICAL);
+        unknownBox.setVisibility(View.GONE);
+        toggleUnknown.setOnClickListener(v -> {
+            boolean show = unknownBox.getVisibility() != View.VISIBLE;
+            if (show) buildUnknown();
+            unknownBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        });
+        c.addView(unknownBox);
+
         Button toggleSettings = btn("Ajustes", null);
         c.addView(toggleSettings);
         settingsBox = new LinearLayout(this);
@@ -131,6 +144,13 @@ public class MainActivity extends Activity implements CarService.UiListener {
         settingsBox.addView(row(carView, btn("Elegir", v -> chooseCar())));
         bgView = new TextView(this);
         settingsBox.addView(row(bgView, btn("Permitir", v -> askBattery())));
+        settingsBox.addView(section("Combustible (para el consumo calculado)"));
+        fuelBtn = btn("", v -> {
+            String f = "diesel".equals(Config.fuel(this)) ? "gasolina" : "diesel";
+            Config.p(this).edit().putString("fuel", f).apply();
+            refreshStatus();
+        });
+        settingsBox.addView(fuelBtn);
         settingsBox.addView(section("MQTT"));
         hostEdit = field("broker (IP o nombre)", Config.mqttHost(this), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         portEdit = field("puerto", String.valueOf(Config.mqttPort(this)), InputType.TYPE_CLASS_NUMBER);
@@ -278,6 +298,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
                 : Store.get(this).dirty() ? "datos pendientes de enviar" : "al día"));
         String car = Config.carName(this);
         carView.setText(car == null ? "Sin elegir" : car);
+        fuelBtn.setText("diesel".equals(Config.fuel(this)) ? "Diésel (cálculo orientativo) · cambiar" : "Gasolina · cambiar");
         bgView.setText(batteryOk() ? "Segundo plano: permitido" : "Segundo plano: NO permitido");
     }
 
@@ -294,6 +315,47 @@ public class MainActivity extends Activity implements CarService.UiListener {
             TextView tv = new TextView(this);
             tv.setText("Todavía no hay datos. Pon el contacto y pulsa «Conectar ahora».");
             valuesBox.addView(tv);
+        }
+    }
+
+    private void buildUnknown() {
+        unknownBox.removeAllViews();
+        Store st = Store.get(this);
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.ROOT);
+        TextView help = new TextView(this);
+        help.setText("Valores que envía el DataPlug y aún no sabemos qué son. Toca uno para ver su histórico. "
+                + "Compáralos con lo que marca el coche para identificarlos.");
+        help.setTextColor(0xFFC3C2B7);
+        help.setPadding(0, dp(4), 0, dp(4));
+        unknownBox.addView(help);
+        int n = 0;
+        for (Map.Entry<Integer, Float> e : new java.util.TreeMap<>(st.values()).entrySet()) {
+            int url = e.getKey();
+            if (Signals.get(url) != null) continue;
+            TextView tv = new TextView(this);
+            tv.setTypeface(Typeface.MONOSPACE);
+            tv.setTextSize(14);
+            tv.setPadding(0, dp(5), 0, dp(5));
+            tv.setText(String.format("0x%08X  =  %s    (%s)", url, Signals.fmt(e.getValue()), f.format(new java.util.Date(st.time(url)))));
+            tv.setOnClickListener(v -> startActivity(new Intent(this, ChartActivity.class).putExtra("url", url)));
+            unknownBox.addView(tv);
+            n++;
+        }
+        StringBuilder nd = new StringBuilder();
+        for (int url : st.noData()) if (Signals.get(url) == null || !st.values().containsKey(url)) nd.append(String.format("0x%08X  ", url));
+        if (nd.length() > 0) {
+            TextView tv = new TextView(this);
+            tv.setText("Sin datos en tu coche: " + nd.toString().trim());
+            tv.setTextColor(0xFFC3C2B7);
+            tv.setTypeface(Typeface.MONOSPACE);
+            tv.setTextSize(12);
+            tv.setPadding(0, dp(6), 0, dp(6));
+            unknownBox.addView(tv);
+        }
+        if (n == 0 && nd.length() == 0) {
+            TextView tv = new TextView(this);
+            tv.setText("Todavía no hay datos: aparecerán tras el próximo viaje.");
+            unknownBox.addView(tv);
         }
     }
 
