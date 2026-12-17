@@ -84,7 +84,10 @@ systemctl reload mosquitto
 
 The app uses [MQTT discovery](https://www.home-assistant.io/integrations/mqtt/#mqtt-discovery),
 so there is nothing to configure in Home Assistant. A device called **SEAT** is created
-with these entities (only the values your car actually sends are created):
+with these entities (only the values your car actually sends are created). The app sends
+`default_entity_id` (and the older `object_id`) so new installs get the ids below;
+installs created with versions before 1.0.1 may have ids derived from the Spanish names
+instead (e.g. `sensor.seat_cuentakilometros`).
 
 | Entity | Unit | Notes |
 |---|---|---|

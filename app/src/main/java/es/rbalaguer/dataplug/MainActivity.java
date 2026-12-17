@@ -203,7 +203,14 @@ public class MainActivity extends Activity implements CarService.UiListener {
         String a = i == null ? null : i.getStringExtra("auto");
         if (a == null) return;
         i.removeExtra("auto");
-        if (a.equals("manual")) CarService.start(this, CarService.ACTION_MANUAL);
+        if (a.startsWith("chart:")) {
+            // chart:URLHEX[:desde_ms:hasta_ms]
+            String[] p = a.split(":");
+            Intent ci = new Intent(this, ChartActivity.class).putExtra("url", (int) Long.parseLong(p[1], 16))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (p.length >= 4) ci.putExtra("from", Long.parseLong(p[2])).putExtra("to", Long.parseLong(p[3]));
+            startActivity(ci);
+        } else if (a.equals("manual")) CarService.start(this, CarService.ACTION_MANUAL);
         else if (a.equals("stop")) CarService.start(this, CarService.ACTION_STOP);
     }
 

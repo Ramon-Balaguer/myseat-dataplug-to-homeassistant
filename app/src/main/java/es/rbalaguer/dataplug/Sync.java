@@ -45,12 +45,12 @@ final class Sync {
             if (discovered.add("_conectado")) {
                 m.publish("homeassistant/binary_sensor/" + id + "/conectado/config", new JSONObject()
                         .put("name", "Conectado").put("unique_id", id + "_conectado")
-                        .put("object_id", "seat_conectado")
+                        .put("object_id", "seat_conectado").put("default_entity_id", "binary_sensor.seat_conectado")
                         .put("state_topic", base + "/link").put("payload_on", "online").put("payload_off", "offline")
                         .put("device_class", "connectivity").put("device", dev).toString(), true, 1);
                 m.publish("homeassistant/sensor/" + id + "/actualizado/config", new JSONObject()
                         .put("name", "Última lectura").put("unique_id", id + "_actualizado")
-                        .put("object_id", "seat_ultima_lectura")
+                        .put("object_id", "seat_ultima_lectura").put("default_entity_id", "sensor.seat_ultima_lectura")
                         .put("state_topic", base + "/state").put("value_template", "{{ value_json.actualizado }}")
                         .put("device_class", "timestamp").put("device", dev).toString(), true, 1);
             }
@@ -60,7 +60,7 @@ final class Sync {
                 if (s == null || !discovered.add(s.key)) continue;
                 JSONObject cfg = new JSONObject()
                         .put("name", s.name).put("unique_id", id + "_" + s.key)
-                        .put("object_id", "seat_" + s.key)
+                        .put("object_id", "seat_" + s.key).put("default_entity_id", "sensor.seat_" + s.key)
                         .put("state_topic", base + "/state")
                         .put("value_template", "{{ value_json." + s.key + " }}")
                         .put("device", dev);

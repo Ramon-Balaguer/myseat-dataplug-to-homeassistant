@@ -91,6 +91,8 @@ public class ChartActivity extends Activity {
 
     private void load() {
         long to = System.currentTimeMillis(), from = to - range;
+        long fx = getIntent().getLongExtra("from", 0), tx = getIntent().getLongExtra("to", 0);
+        if (BuildConfig.DEBUG && fx > 0 && tx > fx) { from = fx; to = tx; getIntent().removeExtra("from"); }
         Signals.Sig sig = Signals.get(url);
         List<double[]> data = Store.get(this).samples(url, from);
         chart.setData(data, from, to, sig == null ? "" : sig.unit);
