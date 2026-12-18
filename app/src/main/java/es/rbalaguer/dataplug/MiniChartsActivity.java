@@ -23,6 +23,7 @@ public class MiniChartsActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private final List<Object[]> cells = new ArrayList<>(); // {url, valueView, chart}
     private LinearLayout grid;
+    private ThemeSpec th;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() { refresh(); h.postDelayed(this, 1000); }
@@ -34,8 +35,12 @@ public class MiniChartsActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setTitle("Último minuto");
+        th = ThemeSpec.current(this);
+        th.applyBars(this);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.addView(new BackgroundView(this, th), new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(LineChart.SURFACE);
+        frame.addView(sv);
         sv.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars());
             v.setPadding(i.left + dp(8), i.top + dp(4), i.right + dp(8), i.bottom + dp(4));
@@ -44,7 +49,11 @@ public class MiniChartsActivity extends Activity {
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         sv.addView(grid);
-        setContentView(sv);
+        TextView title = Ui.text(this, th.text, 20, true);
+        title.setText("Último minuto");
+        title.setPadding(dp(6), dp(6), 0, dp(10));
+        grid.addView(title);
+        setContentView(frame);
         build();
     }
 
@@ -52,7 +61,7 @@ public class MiniChartsActivity extends Activity {
     @Override protected void onPause() { h.removeCallbacks(tick); super.onPause(); }
 
     private void build() {
-        grid.removeAllViews();
+        while (grid.getChildCount() > 1) grid.removeViewAt(1);
         cells.clear();
         Map<Integer, Float> vals = Store.get(this).values();
         int columns = getResources().getDisplayMetrics().widthPixels > dp(700) ? 3 : 2;
@@ -67,36 +76,35 @@ public class MiniChartsActivity extends Activity {
             }
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setPadding(dp(6), dp(6), dp(6), dp(10));
-            TextView name = new TextView(this);
-            name.setText(s.name);
-            name.setTextColor(LineChart.TEXT_SECONDARY);
-            name.setTextSize(12);
+            cell.setBackground(Ui.card(this, th));
+            cell.setPadding(dp(12), dp(10), dp(12), dp(8));
+            TextView name = Ui.label(this, th, s.name);
             name.setSingleLine(true);
-            TextView value = new TextView(this);
-            value.setTextColor(LineChart.TEXT_PRIMARY);
-            value.setTextSize(18);
-            value.setTypeface(Typeface.DEFAULT_BOLD);
-            LineChart chart = new LineChart(this);
+            TextView value = Ui.text(this, th.text, 18, true);
+            value.setTypeface(th.numberFace());
+            LineChart chart = new LineChart(this, th);
             chart.setCompact(true);
             cell.addView(name);
             cell.addView(value);
             cell.addView(chart, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(70)));
             cell.setOnClickListener(v -> startActivity(new Intent(this, ChartActivity.class)
                     .putExtra("url", url).putExtra("range", WINDOW)));
-            row.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            clp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            row.addView(cell, clp);
             cells.add(new Object[]{url, value, chart});
             n++;
         }
         // completar la última fila para que las celdas mantengan el ancho
         while (row != null && n % columns != 0) {
-            row.addView(new TextView(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(0, 1, 1f);
+            flp.setMargins(dp(4), 0, dp(4), 0);
+            row.addView(new TextView(this), flp);
             n++;
         }
         if (cells.isEmpty()) {
-            TextView tv = new TextView(this);
+            TextView tv = Ui.text(this, th.text2, 14, false);
             tv.setText("Todavía no hay datos.");
-            tv.setTextColor(LineChart.TEXT_SECONDARY);
             grid.addView(tv);
         }
         refresh();

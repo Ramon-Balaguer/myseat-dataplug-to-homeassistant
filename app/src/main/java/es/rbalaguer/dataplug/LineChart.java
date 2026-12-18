@@ -40,24 +40,31 @@ public class LineChart extends View {
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float d;
 
-    public LineChart(Context c) {
+    private final ThemeSpec t;
+    private final Paint area = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    public LineChart(Context c) { this(c, ThemeSpec.current(c)); }
+
+    public LineChart(Context c, ThemeSpec t) {
         super(c);
+        this.t = t;
         d = getResources().getDisplayMetrics().density;
-        line.setColor(SERIES);
+        line.setColor(t.series);
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeWidth(2 * d);
         line.setStrokeJoin(Paint.Join.ROUND);
         line.setStrokeCap(Paint.Cap.ROUND);
-        grid.setColor(GRID);
+        grid.setColor(t.grid);
         grid.setStrokeWidth(1);
-        label.setColor(TEXT_SECONDARY);
+        label.setColor(t.text2);
         label.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity);
-        strong.setColor(TEXT_PRIMARY);
+        strong.setColor(t.text);
         strong.setTextSize(13 * getResources().getDisplayMetrics().scaledDensity);
         strong.setTypeface(Typeface.DEFAULT_BOLD);
-        tipBg.setColor(0xF0262625);
-        dot.setColor(SERIES);
-        setBackgroundColor(SURFACE);
+        tipBg.setColor((t.cardFill | 0xFF000000) == 0xFFFFFFFF ? 0xF0FFFFFF : 0xF0201E2A);
+        dot.setColor(t.seriesEnd);
+        area.setStyle(Paint.Style.FILL);
+        setBackgroundColor(t == ThemeSpec.CAR ? SURFACE : 0);
         setContentDescription("Gráfica");
     }
 
@@ -67,7 +74,7 @@ public class LineChart extends View {
     /** Dibuja la gráfica en un bitmap (para Android Auto, que no admite vistas propias). */
     public static android.graphics.Bitmap render(Context c, List<double[]> data, long from, long to,
                                                  String unit, int w, int h, boolean compact) {
-        LineChart v = new LineChart(c);
+        LineChart v = new LineChart(c, ThemeSpec.CAR);
         v.setCompact(compact);
         v.setData(data, from, to, unit);
         v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
@@ -164,6 +171,15 @@ public class LineChart extends View {
         }
         float endX = Math.min(right, (float) (left + (Math.min(System.currentTimeMillis(), to) - from) / (double) span * (right - left)));
         if (endX > lastX) path.lineTo(endX, lastY);
+        if (Color.alpha(t.seriesFill) > 0 && !data.isEmpty()) {
+            Path a = new Path(path);
+            float firstX = (float) (left + (data.get(0)[0] - from) / span * (right - left));
+            a.lineTo(Math.max(endX, lastX), bottom);
+            a.lineTo(firstX, bottom);
+            a.close();
+            area.setShader(new android.graphics.LinearGradient(0, top, 0, bottom, t.seriesFill, t.seriesFill & 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+            c.drawPath(a, area);
+        }
         c.drawPath(path, line);
         c.drawCircle(Math.max(endX, lastX), lastY, 4 * d, dot);
 

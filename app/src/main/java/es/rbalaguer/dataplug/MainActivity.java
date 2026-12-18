@@ -56,17 +56,33 @@ public class MainActivity extends Activity implements CarService.UiListener {
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
+    private ThemeSpec th;
+    private DashboardView dash;
+    private BackgroundView bgv;
+    private TextView themeView;
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (dash != null) {
+                dash.update();
+                Float sp = dash.speed();
+                bgv.setSpeed(sp == null ? 0 : sp);
+            }
+            h.postDelayed(this, 1000);
+        }
+    };
+
     private Button btn(String t, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(t);
-        b.setAllCaps(false);
-        b.setOnClickListener(l);
-        return b;
+        return Ui.button(this, th, t, l);
     }
 
     private LinearLayout row(View... vs) {
         LinearLayout l = new LinearLayout(this);
-        for (View v : vs) l.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        for (int i = 0; i < vs.length; i++) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.leftMargin = dp(8);
+            lp.topMargin = dp(6);
+            l.addView(vs[i], lp);
+        }
         return l;
     }
 
@@ -76,51 +92,62 @@ public class MainActivity extends Activity implements CarService.UiListener {
         e.setText(value);
         e.setSingleLine(true);
         e.setInputType(type);
+        Ui.styleField(this, th, e);
         return e;
     }
 
     private TextView section(String t) {
-        TextView tv = new TextView(this);
-        tv.setText(t);
-        tv.setTextSize(13);
-        tv.setTextColor(0xFFC3C2B7);
-        tv.setPadding(0, dp(12), 0, dp(2));
-        return tv;
+        return Ui.section(this, th, t);
+    }
+
+    private TextView plain(float size) {
+        return Ui.text(this, th.text, size, false);
     }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
-            v.setPadding(i.left + dp(12), i.top + dp(4), i.right + dp(12), i.bottom + dp(4));
-            return WindowInsets.CONSUMED;
-        });
+        th = ThemeSpec.current(this);
+        th.applyBars(this);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        bgv = new BackgroundView(this, th);
+        root.addView(bgv, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ScrollView sv = new ScrollView(this);
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         sv.addView(c);
-        root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(sv);
+        sv.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+            v.setPadding(i.left + dp(16), i.top + dp(8), i.right + dp(16), i.bottom + dp(8));
+            return WindowInsets.CONSUMED;
+        });
 
-        Button minis = btn("📈 Minigráficas", v -> startActivity(new Intent(this, MiniChartsActivity.class)));
+        // cabecera: minigráficas (izquierda) · en vivo (derecha)
         LinearLayout top = new LinearLayout(this);
-        top.addView(minis, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        top.addView(btn("↗ Minigráficas", v -> startActivity(new Intent(this, MiniChartsActivity.class))));
+        View spacer = new View(this);
+        top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+        top.addView(btn("◉ En vivo", v -> startActivity(new Intent(this, LiveActivity.class))));
         c.addView(top);
 
-        plugView = new TextView(this);
-        plugView.setTextSize(17);
-        plugView.setTypeface(Typeface.DEFAULT_BOLD);
+        plugView = Ui.text(this, th.text, 15, true);
+        plugView.setPadding(dp(4), dp(14), 0, 0);
         c.addView(plugView);
-        mqttView = new TextView(this);
+        mqttView = Ui.text(this, th.text2, 12, false);
+        mqttView.setPadding(dp(4), dp(2), 0, dp(10));
         c.addView(mqttView);
-        c.addView(btn("Reconectar MQTT", v -> reconnectMqtt()));
+
+        dash = new DashboardView(this, th, false, false);
+        c.addView(dash);
+
         c.addView(row(
                 btn("Conectar ahora", v -> { saveSettings(); CarService.start(this, CarService.ACTION_MANUAL); }),
-                btn("Desconectar", v -> CarService.start(this, CarService.ACTION_STOP))));
+                btn("Desconectar", v -> CarService.start(this, CarService.ACTION_STOP)),
+                btn("Reconectar MQTT", v -> reconnectMqtt())));
 
-        c.addView(section("DATOS · toca uno para ver su histórico"));
+        c.addView(section("Todos los datos · toca uno para ver su histórico"));
         valuesBox = new LinearLayout(this);
         valuesBox.setOrientation(LinearLayout.VERTICAL);
         c.addView(valuesBox);
@@ -146,13 +173,16 @@ public class MainActivity extends Activity implements CarService.UiListener {
         c.addView(settingsBox);
 
         SharedPreferences p = Config.p(this);
+        settingsBox.addView(section("Tema"));
+        themeView = plain(15);
+        settingsBox.addView(row(themeView, btn("Cambiar", v -> chooseTheme())));
         settingsBox.addView(section("DataPlug"));
         pinEdit = field("BT PIN de la etiqueta", Config.pin(this), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         settingsBox.addView(pinEdit);
         settingsBox.addView(section("Activación: Bluetooth del coche"));
-        carView = new TextView(this);
+        carView = plain(15);
         settingsBox.addView(row(carView, btn("Elegir", v -> chooseCar())));
-        bgView = new TextView(this);
+        bgView = plain(14);
         settingsBox.addView(row(bgView, btn("Asociar", v -> associateCar())));
         settingsBox.addView(section("Combustible (para el consumo calculado)"));
         fuelBtn = btn("", v -> {
@@ -188,8 +218,8 @@ public class MainActivity extends Activity implements CarService.UiListener {
             logScroll.setVisibility(show ? View.VISIBLE : View.GONE);
             tl.setText(show ? "Ocultar registro" : "Ver registro");
         });
-        root.addView(row(tl, btn("Compartir registro", v -> shareLog())));
-        root.addView(logScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(220)));
+        c.addView(row(tl, btn("Compartir registro", v -> shareLog())));
+        c.addView(logScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(220)));
 
         setContentView(root);
         autoPickCar();
@@ -226,11 +256,13 @@ public class MainActivity extends Activity implements CarService.UiListener {
         CarService.ui = this;
         buildValues();
         refreshStatus();
+        h.post(tick);
     }
 
     @Override
     protected void onPause() {
         if (CarService.ui == this) CarService.ui = null;
+        h.removeCallbacks(tick);
         super.onPause();
     }
 
@@ -246,6 +278,18 @@ public class MainActivity extends Activity implements CarService.UiListener {
                 .putString("mqtt_user", userEdit.getText().toString().trim())
                 .putString("mqtt_pass", passEdit.getText().toString())
                 .apply();
+    }
+
+    private void chooseTheme() {
+        String[] names = new String[ThemeSpec.ALL.length];
+        for (int i = 0; i < names.length; i++) names[i] = ThemeSpec.ALL[i].name;
+        new AlertDialog.Builder(this)
+                .setTitle("Tema")
+                .setItems(names, (dlg, i) -> {
+                    Config.p(this).edit().putString("theme", ThemeSpec.ALL[i].id).apply();
+                    recreate();
+                })
+                .show();
     }
 
     private List<BluetoothDevice> bonded() {
@@ -398,6 +442,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
             }
         }
         mqttView.setText("MQTT: " + mq);
+        if (themeView != null) themeView.setText(th.name);
         String car = Config.carName(this);
         carView.setText(car == null ? "Sin elegir" : car);
         fuelBtn.setText("diesel".equals(Config.fuel(this)) ? "Diésel (cálculo orientativo) · cambiar" : "Gasolina · cambiar");
@@ -414,7 +459,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
             valueRow(s.url).setText(s.name + ":  " + Signals.fmtWithUnit(s.url, v));
         }
         if (rows.isEmpty()) {
-            TextView tv = new TextView(this);
+            TextView tv = plain(14);
             tv.setText("Todavía no hay datos. Pon el contacto y pulsa «Conectar ahora».");
             valuesBox.addView(tv);
         }
@@ -424,17 +469,17 @@ public class MainActivity extends Activity implements CarService.UiListener {
         unknownBox.removeAllViews();
         Store st = Store.get(this);
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.ROOT);
-        TextView help = new TextView(this);
+        TextView help = plain(13);
         help.setText("Valores que envía el DataPlug y aún no sabemos qué son. Toca uno para ver su histórico. "
                 + "Compáralos con lo que marca el coche para identificarlos.");
-        help.setTextColor(0xFFC3C2B7);
+        help.setTextColor(th.text2);
         help.setPadding(0, dp(4), 0, dp(4));
         unknownBox.addView(help);
         int n = 0;
         for (Map.Entry<Integer, Float> e : new java.util.TreeMap<>(st.values()).entrySet()) {
             int url = e.getKey();
             if (Signals.get(url) != null) continue;
-            TextView tv = new TextView(this);
+            TextView tv = plain(14);
             tv.setTypeface(Typeface.MONOSPACE);
             tv.setTextSize(14);
             tv.setPadding(0, dp(5), 0, dp(5));
@@ -446,16 +491,16 @@ public class MainActivity extends Activity implements CarService.UiListener {
         StringBuilder nd = new StringBuilder();
         for (int url : st.noData()) if (Signals.get(url) == null || !st.values().containsKey(url)) nd.append(String.format("0x%08X  ", url));
         if (nd.length() > 0) {
-            TextView tv = new TextView(this);
+            TextView tv = plain(12);
             tv.setText("Sin datos en tu coche: " + nd.toString().trim());
-            tv.setTextColor(0xFFC3C2B7);
+            tv.setTextColor(th.text2);
             tv.setTypeface(Typeface.MONOSPACE);
             tv.setTextSize(12);
             tv.setPadding(0, dp(6), 0, dp(6));
             unknownBox.addView(tv);
         }
         if (n == 0 && nd.length() == 0) {
-            TextView tv = new TextView(this);
+            TextView tv = plain(14);
             tv.setText("Todavía no hay datos: aparecerán tras el próximo viaje.");
             unknownBox.addView(tv);
         }
@@ -464,9 +509,8 @@ public class MainActivity extends Activity implements CarService.UiListener {
     private TextView valueRow(int url) {
         TextView tv = rows.get(url);
         if (tv != null) return tv;
-        tv = new TextView(this);
-        tv.setTextSize(17);
-        tv.setPadding(0, dp(6), 0, dp(6));
+        tv = Ui.text(this, th.text, 16, false);
+        tv.setPadding(dp(4), dp(7), 0, dp(7));
         tv.setOnClickListener(v -> startActivity(new Intent(this, ChartActivity.class).putExtra("url", url)));
         rows.put(url, tv);
         valuesBox.addView(tv);

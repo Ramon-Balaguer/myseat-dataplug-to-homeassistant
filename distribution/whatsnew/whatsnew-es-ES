@@ -1,6 +1,7 @@
-• Android Auto: toca un valor para verlo en vivo con gráfica de 1 minuto o 1 hora.
-• Android Auto y móvil: nuevas minigráficas del último minuto de todos los valores.
-• Gráficas con rango de 1 minuto en vivo.
-• Al desconectarse del coche, velocidad, revoluciones, consumos, acelerador y caudal de aire vuelven a 0.
-• Consumo instantáneo en L/100 km a 0 con el coche parado.
-• Botón «Reconectar MQTT» y reintentos automáticos más largos (cada 10 minutos o más si la VPN tarda en conectar).
+• 5 temas visuales a elegir en Ajustes → Tema: Aurora Glass, Neón Velocidad, Cockpit Carbono, Pista Minimal y Océano Fluido.
+• Nueva pantalla principal con la velocidad en grande, las revoluciones en un anillo y tarjetas en vivo.
+• Pantalla «En vivo» a pantalla completa que no se apaga.
+• Android Auto: toca un valor para verlo en vivo (1 minuto o 1 hora) y minigráficas del último minuto.
+• Minigráficas del último minuto también en el móvil.
+• Botón «Reconectar MQTT» y reintentos automáticos más largos.
+• Al desconectarse del coche, velocidad, revoluciones y consumos vuelven a 0.

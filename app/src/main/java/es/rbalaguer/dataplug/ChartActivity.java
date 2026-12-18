@@ -21,6 +21,7 @@ import java.util.Locale;
 public class ChartActivity extends Activity {
     private static final long[] SPANS = {60_000L, 3600_000L, 24 * 3600_000L, 7 * 24 * 3600_000L, 30 * 24 * 3600_000L, 365 * 24 * 3600_000L};
     private int url;
+    private int textColor = 0xFFF0EFEC;
     private LineChart chart;
     private LinearLayout table;
     private TextView summary;
@@ -48,9 +49,13 @@ public class ChartActivity extends Activity {
         Signals.Sig sig = Signals.get(url);
         setTitle(sig == null ? String.format("0x%08X", url) : sig.name);
 
+        ThemeSpec th = ThemeSpec.current(this);
+        th.applyBars(this);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.addView(new BackgroundView(this, th), new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(LineChart.SURFACE);
+        frame.addView(root);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars());
             v.setPadding(i.left + dp(12), i.top + dp(8), i.right + dp(12), i.bottom + dp(8));
@@ -61,11 +66,11 @@ public class ChartActivity extends Activity {
         title.setText(sig == null ? String.format("0x%08X", url) : sig.name);
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(LineChart.TEXT_PRIMARY);
+        title.setTextColor(th.text);
         root.addView(title);
 
         summary = new TextView(this);
-        summary.setTextColor(LineChart.TEXT_SECONDARY);
+        summary.setTextColor(th.text2);
         summary.setPadding(0, dp(2), 0, dp(6));
         root.addView(summary);
 
@@ -74,23 +79,26 @@ public class ChartActivity extends Activity {
         String[] names = {"1 min", "1 h", "24 h", "7 d", "30 d", "1 año"};
         for (int i = 0; i < spans.length; i++) {
             long sp = spans[i];
-            Button bt = new Button(this);
-            bt.setText(names[i]);
-            bt.setAllCaps(false);
-            bt.setOnClickListener(v -> { range = sp; load(); });
+            Button bt = Ui.button(this, th, names[i], v -> { range = sp; load(); });
             rangeButtons.add(bt);
-            ranges.addView(bt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) blp.leftMargin = dp(6);
+            ranges.addView(bt, blp);
         }
         root.addView(ranges);
 
-        chart = new LineChart(this);
-        root.addView(chart, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
+        chart = new LineChart(this, th);
+        LinearLayout chartCard = new LinearLayout(this);
+        chartCard.setBackground(Ui.card(this, th));
+        chartCard.setPadding(dp(6), dp(10), dp(6), dp(6));
+        chartCard.addView(chart, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
+        LinearLayout.LayoutParams ccp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ccp.topMargin = dp(10);
+        root.addView(chartCard, ccp);
 
-        TextView th = new TextView(this);
-        th.setText("Valores registrados (más recientes primero)");
-        th.setTextColor(LineChart.TEXT_SECONDARY);
-        th.setPadding(0, dp(10), 0, dp(4));
-        root.addView(th);
+        TextView thv = Ui.label(this, th, "Valores registrados (más recientes primero)");
+        thv.setPadding(dp(4), dp(14), 0, dp(4));
+        root.addView(thv);
 
         ScrollView sv = new ScrollView(this);
         table = new LinearLayout(this);
@@ -98,7 +106,8 @@ public class ChartActivity extends Activity {
         sv.addView(table);
         root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        setContentView(root);
+        textColor = th.text;
+        setContentView(frame);
         load();
     }
 
@@ -127,7 +136,7 @@ public class ChartActivity extends Activity {
             double[] p = data.get(i);
             TextView tv = new TextView(this);
             tv.setText(f.format(new Date((long) p[0])) + "    " + Signals.fmtWithUnit(url, p[1]));
-            tv.setTextColor(LineChart.TEXT_PRIMARY);
+            tv.setTextColor(textColor);
             tv.setTypeface(Typeface.MONOSPACE);
             tv.setTextSize(13);
             tv.setPadding(0, dp(3), 0, dp(3));

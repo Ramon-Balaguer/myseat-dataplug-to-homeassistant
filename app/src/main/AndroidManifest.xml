@@ -25,6 +25,7 @@
         android:theme="@android:style/Theme.DeviceDefault">
         <activity
             android:name=".MainActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="true"
             android:label="DataPlug Bridge"
             android:launchMode="singleTop"
@@ -36,12 +37,20 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".LiveActivity"
+            android:exported="false"
+            android:label="En vivo"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:configChanges="screenSize|screenLayout|smallestScreenSize" />
+        <activity
             android:name=".MiniChartsActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false"
             android:label="Último minuto"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <activity
             android:name=".ChartActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <activity
