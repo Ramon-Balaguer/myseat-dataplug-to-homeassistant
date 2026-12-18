@@ -1,1 +1,5 @@
-Mejoras y correcciones.
+• Consumo instantáneo calculado en L/h y L/100 km.
+• Nuevo dato: temperatura del catalizador.
+• Sección de datos sin identificar con su histórico.
+• Valores enviados a Home Assistant con 2 decimales.
+• Nombres de entidad estables en Home Assistant.
