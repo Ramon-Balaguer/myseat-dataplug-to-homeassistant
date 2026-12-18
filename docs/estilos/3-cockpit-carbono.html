@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}body{width:430px;height:900px;font-family:"DejaVu Sans",sans-serif;background:#000}
+.phone{position:relative;width:430px;height:900px;overflow:hidden;padding:26px 22px}
+.bg{position:absolute;inset:0;z-index:0}.phone>header,.phone>section,.phone>footer{position:relative;z-index:2}.phone>svg{position:absolute}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{font-weight:700;font-size:20px;letter-spacing:.5px}.status{font-size:12.5px;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.hero{display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+.ring{position:relative;width:230px;height:230px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.track{fill:none;stroke-width:12}.arc{fill:none;stroke-width:12;stroke-linecap:round}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:72px;font-weight:700;line-height:1}.unit{font-size:15px;margin-top:2px}.sub{font-size:13px;margin-top:8px}
+.eco{margin-top:12px;font-size:13px;padding:6px 14px;border-radius:999px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{padding:13px 14px;border-radius:18px}.card.wide{grid-column:1/3}
+.k{font-size:11.5px;letter-spacing:.3px;margin-bottom:6px}.v{font-size:26px;font-weight:700}.v small{font-size:12.5px;font-weight:400}
+.bar{height:5px;border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.spark{width:100%;height:70px;display:block;margin-top:4px}.line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+footer{display:flex;gap:10px;margin-top:14px}.btn{flex:1;text-align:center;font-size:13px;padding:11px;border-radius:14px}
+
+.bg{background:repeating-linear-gradient(45deg,#161616 0 3px,#1c1c1c 3px 6px),#151515}
+.phone{color:#f2f2f2}.brand{color:#fff;font-style:italic}.brand::after{content:" ▮▮";color:#ff3b1f;font-size:12px}
+.status{color:#bdbdbd}.dot{background:#ff3b1f;box-shadow:0 0 8px #ff3b1f}
+.track{stroke:#2a2a2a;stroke-dasharray:2 3}.arc{stroke:#ff3b1f}
+.ring::before{content:"";position:absolute;inset:22px;border-radius:50%;background:radial-gradient(circle,#232323,#121212);border:2px solid #333;box-shadow:inset 0 4px 14px #000}
+.big{font-family:"DejaVu Sans Mono",monospace;color:#fff}.unit{color:#ff3b1f;letter-spacing:2px}.sub{color:#bbb;font-family:"DejaVu Sans Mono",monospace}
+.eco{background:#1f2a1a;color:#9be36a;border:1px solid #3c5a2a;border-radius:4px}
+.card{background:linear-gradient(180deg,#232323,#1a1a1a);border:1px solid #333;border-radius:8px;border-top:2px solid #ff3b1f;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.k{color:#9a9a9a;text-transform:uppercase;font-size:10.5px;letter-spacing:1.5px}.v{font-family:"DejaVu Sans Mono",monospace}.v small{color:#9a9a9a;font-family:"DejaVu Sans",sans-serif}
+.bar{background:#2c2c2c}.bar i{background:repeating-linear-gradient(90deg,#ff3b1f 0 8px,transparent 8px 10px)}
+.line{stroke:#ff3b1f}.area{fill:rgba(255,59,31,.12)}.end{fill:#fff}
+.btn{background:#222;border:1px solid #3a3a3a;border-radius:6px;color:#eee}
+</style></head><body><div class="phone"><div class="bg"></div>
+<header><div class="brand">DataPlug</div><div class="status"><span class="dot"></span>Conectado al coche</div></header>
+<section class="hero">
+  <div class="ring"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="86"/><circle class="arc" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="58 100"/></svg>
+    <div class="ring-in"><div class="big">87</div><div class="unit">km/h</div><div class="sub">2.340 rpm</div></div></div>
+  <div class="eco"><span>●</span> Conducción eco</div>
+</section>
+<section class="grid">
+  <div class="card c1"><div class="k">Consumo ahora</div><div class="v">6,4<small> L/100</small></div></div>
+  <div class="card c2"><div class="k">Combustible</div><div class="v">53<small> L · 88 %</small></div><div class="bar"><i style="width:88%"></i></div></div>
+  <div class="card c3"><div class="k">Autonomía</div><div class="v">514<small> km</small></div></div>
+  <div class="card c4"><div class="k">Refrigerante</div><div class="v">90<small> °C</small></div></div>
+  <div class="card wide"><div class="k">Velocidad · último minuto</div>
+    <svg class="spark" viewBox="0 0 340 70" preserveAspectRatio="none"><path class="area" d="M4.0,60.7 L21.5,57.1 L38.9,51.8 L56.4,46.5 L73.9,39.4 L91.4,32.3 L108.8,27.0 L126.3,23.5 L143.8,19.9 L161.3,18.2 L178.7,14.6 L196.2,11.1 L213.7,9.3 L231.2,12.9 L248.6,16.4 L266.1,18.2 L283.6,19.9 L301.1,18.2 L318.5,16.4 L336.0,16.4 L336.0,70 L4,70 Z"/><path class="line" d="M4.0,60.7 L21.5,57.1 L38.9,51.8 L56.4,46.5 L73.9,39.4 L91.4,32.3 L108.8,27.0 L126.3,23.5 L143.8,19.9 L161.3,18.2 L178.7,14.6 L196.2,11.1 L213.7,9.3 L231.2,12.9 L248.6,16.4 L266.1,18.2 L283.6,19.9 L301.1,18.2 L318.5,16.4 L336.0,16.4"/><circle class="end" cx="336.0" cy="16.4" r="4"/></svg></div>
+  <div class="card c5"><div class="k">Batería</div><div class="v">14,1<small> V</small></div></div>
+  <div class="card c6"><div class="k">Cuentakilómetros</div><div class="v">45.210<small> km</small></div></div>
+</section>
+<footer><span class="btn">↗ Minigráficas</span><span class="btn">Reconectar MQTT</span></footer>
+</div></body></html>

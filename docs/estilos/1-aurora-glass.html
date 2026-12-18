@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}body{width:430px;height:900px;font-family:"DejaVu Sans",sans-serif;background:#000}
+.phone{position:relative;width:430px;height:900px;overflow:hidden;padding:26px 22px}
+.bg{position:absolute;inset:0;z-index:0}.phone>header,.phone>section,.phone>footer{position:relative;z-index:2}.phone>svg{position:absolute}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{font-weight:700;font-size:20px;letter-spacing:.5px}.status{font-size:12.5px;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.hero{display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+.ring{position:relative;width:230px;height:230px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.track{fill:none;stroke-width:12}.arc{fill:none;stroke-width:12;stroke-linecap:round}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:72px;font-weight:700;line-height:1}.unit{font-size:15px;margin-top:2px}.sub{font-size:13px;margin-top:8px}
+.eco{margin-top:12px;font-size:13px;padding:6px 14px;border-radius:999px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{padding:13px 14px;border-radius:18px}.card.wide{grid-column:1/3}
+.k{font-size:11.5px;letter-spacing:.3px;margin-bottom:6px}.v{font-size:26px;font-weight:700}.v small{font-size:12.5px;font-weight:400}
+.bar{height:5px;border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.spark{width:100%;height:70px;display:block;margin-top:4px}.line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+footer{display:flex;gap:10px;margin-top:14px}.btn{flex:1;text-align:center;font-size:13px;padding:11px;border-radius:14px}
+
+.bg{background:radial-gradient(120% 70% at 20% 10%,#5b3fd1 0%,transparent 55%),radial-gradient(90% 60% at 90% 40%,#9b3fc7 0%,transparent 60%),linear-gradient(165deg,#1b1350 0%,#2a1670 45%,#4a1a7a 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;z-index:1}
+.b1{width:260px;height:260px;left:-60px;top:330px;background:#7de2d1}.b2{width:220px;height:220px;right:-70px;top:90px;background:#c9a7ff}.b3{width:200px;height:200px;left:120px;top:720px;background:#f5dfa0;opacity:.35}
+.phone{color:rgba(255,255,255,.92)}.status{color:rgba(255,255,255,.75)}.dot{background:#9ff5d8;box-shadow:0 0 10px #9ff5d8}
+.ring{filter:drop-shadow(0 0 22px rgba(190,160,255,.55))}.track{stroke:rgba(255,255,255,.14)}.arc{stroke:url(#g)}
+.ring::before{content:"";position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,.04) 70%);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25)}
+.sub,.unit{color:rgba(255,255,255,.7)}.eco{background:rgba(159,245,216,.16);border:1px solid rgba(159,245,216,.4);color:#c9fff0}
+.card{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(20,0,60,.35)}
+.k{color:rgba(255,255,255,.65)}.v small{color:rgba(255,255,255,.7)}
+.bar{background:rgba(255,255,255,.15)}.bar i{background:linear-gradient(90deg,#c9a7ff,#9ff5d8)}
+.line{stroke:#d9c6ff}.area{fill:url(#ga)}.end{fill:#fff3c4;filter:drop-shadow(0 0 6px #fff3c4)}
+.btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(14px)}
+</style></head><body><div class="phone"><div class="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><svg width="0" height="0"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9ff5d8"/><stop offset=".5" stop-color="#c9a7ff"/><stop offset="1" stop-color="#f5dfa0"/></linearGradient><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".45"/><stop offset="1" stop-color="#c9a7ff" stop-opacity="0"/></linearGradient></defs></svg>
+<header><div class="brand">DataPlug</div><div class="status"><span class="dot"></span>Conectado al coche</div></header>
+<section class="hero">
+  <div class="ring"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="86"/><circle class="arc" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="58 100"/></svg>
+    <div class="ring-in"><div class="big">87</div><div class="unit">km/h</div><div class="sub">2.340 rpm</div></div></div>
+  <div class="eco"><span>●</span> Conducción eco</div>
+</section>
+<section class="grid">
+  <div class="card c1"><div class="k">Consumo ahora</div><div class="v">6,4<small> L/100</small></div></div>
+  <div class="card c2"><div class="k">Combustible</div><div class="v">53<small> L · 88 %</small></div><div class="bar"><i style="width:88%"></i></div></div>
+  <div class="card c3"><div class="k">Autonomía</div><div class="v">514<small> km</small></div></div>
+  <div class="card c4"><div class="k">Refrigerante</div><div class="v">90<small> °C</small></div></div>
+  <div class="card wide"><div class="k">Velocidad · último minuto</div>
+    <svg class="spark" viewBox="0 0 340 70" preserveAspectRatio="none"><path class="area" d="M4.0,60.7 L21.5,57.1 L38.9,51.8 L56.4,46.5 L73.9,39.4 L91.4,32.3 L108.8,27.0 L126.3,23.5 L143.8,19.9 L161.3,18.2 L178.7,14.6 L196.2,11.1 L213.7,9.3 L231.2,12.9 L248.6,16.4 L266.1,18.2 L283.6,19.9 L301.1,18.2 L318.5,16.4 L336.0,16.4 L336.0,70 L4,70 Z"/><path class="line" d="M4.0,60.7 L21.5,57.1 L38.9,51.8 L56.4,46.5 L73.9,39.4 L91.4,32.3 L108.8,27.0 L126.3,23.5 L143.8,19.9 L161.3,18.2 L178.7,14.6 L196.2,11.1 L213.7,9.3 L231.2,12.9 L248.6,16.4 L266.1,18.2 L283.6,19.9 L301.1,18.2 L318.5,16.4 L336.0,16.4"/><circle class="end" cx="336.0" cy="16.4" r="4"/></svg></div>
+  <div class="card c5"><div class="k">Batería</div><div class="v">14,1<small> V</small></div></div>
+  <div class="card c6"><div class="k">Cuentakilómetros</div><div class="v">45.210<small> km</small></div></div>
+</section>
+<footer><span class="btn">↗ Minigráficas</span><span class="btn">Reconectar MQTT</span></footer>
+</div></body></html>
