@@ -93,12 +93,12 @@ public final class ThemeSpec {
             .series(0xFF3987E5, 0xFF3987E5, 0x00000000).eco(0, 0, 0xFFF0EFEC)
             .btn(0, 0, 0xFFF0EFEC, 6).bar(0xFF2E2E2C, false, 0xFF3987E5).build();
 
-    public static final ThemeSpec[] ALL = {AURORA, NEON, COCKPIT, PISTA, OCEANO};
+    public static final ThemeSpec[] ALL = {NEON, AURORA, COCKPIT, PISTA, OCEANO};
 
     public static ThemeSpec current(Context c) {
-        String id = Config.p(c).getString("theme", AURORA.id);
+        String id = Config.p(c).getString("theme", NEON.id);
         for (ThemeSpec t : ALL) if (t.id.equals(id)) return t;
-        return AURORA;
+        return NEON;
     }
 
     /** Iconos de la barra de estado/navegación claros u oscuros según el tema. */
