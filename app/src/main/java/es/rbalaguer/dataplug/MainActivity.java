@@ -455,7 +455,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
         Map<Integer, Float> vals = Store.get(this).values();
         for (Signals.Sig s : Signals.ALL.values()) {
             Float v = vals.get(s.url);
-            if (v == null) continue;
+            if (v == null || Signals.HIDDEN_UI.contains(s.url)) continue;
             valueRow(s.url).setText(s.name + ":  " + Signals.fmtWithUnit(s.url, v));
         }
         if (rows.isEmpty()) {
@@ -522,7 +522,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
     @Override
     public void onValue(int url, float v) {
         Signals.Sig s = Signals.get(url);
-        if (s == null) return;
+        if (s == null || Signals.HIDDEN_UI.contains(url)) return;
         h.post(() -> {
             if (!rows.containsKey(url)) { buildValues(); return; }
             rows.get(url).setText(s.name + ":  " + Signals.fmtWithUnit(url, v));

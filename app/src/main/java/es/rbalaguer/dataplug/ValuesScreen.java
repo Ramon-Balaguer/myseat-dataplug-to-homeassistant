@@ -26,15 +26,15 @@ public class ValuesScreen extends Screen implements DefaultLifecycleObserver {
 
     /** Orden de prioridad (la pantalla del coche limita el número de filas). */
     private static final int[] ORDER = {
-            Signals.CALC_L100, Signals.CALC_LH, 0x00020002, 0x00020005, 0x0002001a,
+            Signals.CALC_L100, 0x0002001a, 0x00020002, 0x00020005, 0x00020001,
             0x00040001, 0x00050001, 0x00020004, 0x00040029, 0x00020000, 0x00040000};
 
     /** Todos los datos con nombre, en orden de interés (para las minigráficas). */
     static final int[] ORDER_ALL = {
-            0x00020000, 0x00040000, Signals.CALC_L100, Signals.CALC_LH, 0x00040026, 0x0004000e,
+            0x00020000, 0x00040000, Signals.CALC_L100, 0x00040026, 0x0004000e,
             0x00040001, 0x00020030, 0x00040029, 0x0004000d, 0x0004000c, 0x00040016,
             0x00050001, 0x00020002, 0x00020001, 0x00020005, 0x0002001a, 0x00020004,
-            0x00040027, 0x00040005, 0x00020009, 0x0004000f, 0x00020006, 0x00140001,
+            0x00040027, 0x00040005, 0x0004000f, 0x00020006, 0x00140001,
             0x00070009, 0x00070012};
 
     private final Handler h = new Handler(Looper.getMainLooper());

@@ -24,6 +24,9 @@ public final class Signals {
             0x00020000, 0x00040000, 0x00020009, CALC_LH, CALC_L100,
             0x00040026, 0x00040027, 0x0004000e, 0x00040005));
 
+    /** Datos que no se muestran en la app: el consumo se enseña siempre en L/100 km. */
+    public static final java.util.Set<Integer> HIDDEN_UI = new java.util.HashSet<>(java.util.Arrays.asList(CALC_LH, 0x00020009));
+
     /** En el orden en que se muestran. */
     public static final Map<Integer, Sig> ALL = new LinkedHashMap<>();
 
@@ -37,9 +40,9 @@ public final class Signals {
         add(0x00020001, "nivel_combustible", "Nivel de combustible", "%", null, "measurement");
         add(0x00020005, "autonomia", "Autonomía", "km", "distance", "measurement");
         add(0x0002001a, "consumo_medio", "Consumo medio", "L/100km", null, "measurement");
-        add(0x00020009, "consumo_instantaneo", "Consumo instantáneo", "L/h", null, "measurement");
-        add(CALC_LH, "consumo_calc_lh", "Consumo instantáneo (calculado)", "L/h", null, "measurement");
-        add(CALC_L100, "consumo_calc_l100", "Consumo instantáneo (calculado, L/100 km)", "L/100km", null, "measurement");
+        add(CALC_L100, "consumo_calc_l100", "Consumo instantáneo", "L/100km", null, "measurement");
+        add(0x00020009, "consumo_instantaneo", "Consumo instantáneo (coche, L/h)", "L/h", null, "measurement");
+        add(CALC_LH, "consumo_calc_lh", "Consumo instantáneo (L/h)", "L/h", null, "measurement");
         add(0x00020000, "velocidad", "Velocidad", "km/h", "speed", "measurement");
         add(0x00040000, "rpm", "Régimen del motor", "rpm", null, "measurement");
         add(0x00040001, "temp_refrigerante", "Temperatura del refrigerante", "°C", "temperature", "measurement");

@@ -143,10 +143,7 @@ public class DashboardView extends LinearLayout {
         Float speed = v.get(Signals.URL_SPEED), rpm = v.get(0x00040000);
         ring.set(speed, rpm);
 
-        boolean moving = speed != null && speed > 3;
-        Float l100 = v.get(Signals.CALC_L100), lh = v.get(Signals.CALC_LH);
-        if (moving && l100 != null) vConsumo.setText(num(f(l100, 1), "L/100"));
-        else vConsumo.setText(num(f(lh, 1), "L/h"));
+        vConsumo.setText(num(f(v.get(Signals.CALC_L100), 1), "L/100 km"));
         kConsumo.setText(t.label("Consumo ahora"));
 
         Float liters = v.get(0x00020002), pct = v.get(0x00020001);
