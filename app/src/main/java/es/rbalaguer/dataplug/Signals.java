@@ -19,6 +19,11 @@ public final class Signals {
     public static final int CALC_LH = 0x7F000001, CALC_L100 = 0x7F000002;
     public static final int URL_SPEED = 0x00020000, URL_MAF = 0x0004000e;
 
+    /** Datos que cambian continuamente: vuelven a 0 al desconectarse del coche. */
+    public static final java.util.Set<Integer> VOLATILE = new java.util.HashSet<>(java.util.Arrays.asList(
+            0x00020000, 0x00040000, 0x00020009, CALC_LH, CALC_L100,
+            0x00040026, 0x00040027, 0x0004000e, 0x00040005));
+
     /** En el orden en que se muestran. */
     public static final Map<Integer, Sig> ALL = new LinkedHashMap<>();
 

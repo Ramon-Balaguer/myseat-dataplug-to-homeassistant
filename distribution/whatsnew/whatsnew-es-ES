@@ -1,5 +1,2 @@
-• Consumo instantáneo calculado en L/h y L/100 km.
-• Nuevo dato: temperatura del catalizador.
-• Sección de datos sin identificar con su histórico.
-• Valores enviados a Home Assistant con 2 decimales.
-• Nombres de entidad estables en Home Assistant.
+• Al desconectarse del coche, velocidad, revoluciones, consumos, acelerador y caudal de aire vuelven a 0 en lugar de quedarse con el último valor.
+• El consumo instantáneo en L/100 km se muestra como 0 con el coche parado.

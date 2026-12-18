@@ -135,9 +135,12 @@ Example state:
  "actualizado":"2026-12-17T08:27:54.086+01:00"}
 ```
 
-Sensors are **not** tied to the link: when the car is off they keep their last value
-(fuel, odometer and range at the moment you parked), and `binary_sensor.seat_conectado`
-tells you whether the data is live.
+Sensors are **not** tied to the link: when the car is off, slow‑changing values keep their
+last value (fuel, odometer, range, temperatures at the moment you parked), while values
+that change continuously — speed, engine speed, consumptions, throttle, air mass flow,
+engine load — are set to **0** when the connection ends. `binary_sensor.seat_conectado`
+tells you whether the data is live. The calculated L/100 km is 0 while the car is stopped
+(≤ 3 km/h).
 
 > Home Assistant records each value at the time it *receives* it. If you drive without
 > connectivity, the latest values arrive when the phone reconnects; the full per‑trip

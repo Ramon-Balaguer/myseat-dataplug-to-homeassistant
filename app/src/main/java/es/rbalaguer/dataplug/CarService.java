@@ -200,15 +200,30 @@ public class CarService extends Service {
         double afr = diesel ? 22.0 : 14.7, density = diesel ? 832 : 745;
         float lh = (float) (maf * 3600.0 / (afr * density));
         st.put(Signals.CALC_LH, lh, now);
+        UiListener u = ui;
+        if (u != null) u.onValue(Signals.CALC_LH, lh);
         Float speed = st.values().get(Signals.URL_SPEED);
-        if (speed != null && speed > 3) {
-            float l100 = Math.min(99.9f, lh / speed * 100f);
+        if (speed != null) {
+            // parado (≤ 3 km/h): el consumo por 100 km no tiene sentido y se publica 0
+            float l100 = speed > 3 ? Math.min(99.9f, lh / speed * 100f) : 0f;
             st.put(Signals.CALC_L100, l100, now);
-            UiListener u = ui;
             if (u != null) u.onValue(Signals.CALC_L100, l100);
         }
+    }
+
+    /** Al perder la conexión con el coche, los datos que cambian continuamente pasan a 0. */
+    private void zeroVolatile() {
+        Store st = Store.get(this);
+        long now = System.currentTimeMillis();
+        java.util.Map<Integer, Float> vals = st.values();
         UiListener u = ui;
-        if (u != null) { u.onValue(Signals.CALC_LH, lh); }
+        for (int url : Signals.VOLATILE) {
+            Float v = vals.get(url);
+            if (v != null && v != 0f) {
+                st.put(url, 0f, now);
+                if (u != null) u.onValue(url, 0f);
+            }
+        }
     }
 
     private void dongleLoop() {
@@ -224,6 +239,7 @@ public class CarService extends Service {
             boolean ok = c.run();
             client = null;
             setLink("offline");
+            if (ok) zeroVolatile();
             if (!running || !(carPresent || manual)) break;
             failures = ok ? 0 : failures + 1;
             // si nos despertó el coche pero el plug no contesta, no insistir indefinidamente
