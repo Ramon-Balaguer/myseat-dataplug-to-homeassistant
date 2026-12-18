@@ -251,6 +251,23 @@ DATAPLUG_KEY_ALIAS=upload
 DATAPLUG_KEY_PASSWORD=…
 ```
 
+### Automated releases (GitHub Actions)
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) builds the signed bundle
+and uploads it to Google Play:
+
+- **Trigger:** pushing a tag `v*` (→ internal testing) or *Run workflow* on a `v*` tag,
+  choosing the track (`internal`, `alpha`, `beta`, `production`). Releases are rolled out
+  to 100 % of the track.
+- **Version:** `versionName` comes from the tag (`v1.2.3` → `1.2.3`), `versionCode` is
+  `run_number + 100`.
+- **Protection:** the job runs in the `play` environment, which only accepts `v*` tags
+  and requires the owner's approval before it gets the secrets; a ruleset lets only
+  admins create, move or delete `v*` tags; the job also checks the actor.
+- **Secrets (environment `play`):** `DATAPLUG_KEYSTORE_B64`, `DATAPLUG_STORE_PASSWORD`,
+  `DATAPLUG_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`; variable `DATAPLUG_KEY_ALIAS`.
+- Release notes: `distribution/whatsnew/whatsnew-es-ES`.
+
 Store listing texts and graphics are in [`docs/play`](docs/play); the privacy policy is
 [`PRIVACY.md`](PRIVACY.md).
 

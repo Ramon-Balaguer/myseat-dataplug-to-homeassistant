@@ -3,6 +3,9 @@ plugins { id 'com.android.application' }
 // Firma de publicación: los datos van en ~/.gradle/gradle.properties (nunca en el repositorio):
 //   DATAPLUG_STORE_FILE, DATAPLUG_STORE_PASSWORD, DATAPLUG_KEY_ALIAS, DATAPLUG_KEY_PASSWORD
 def hasReleaseKey = project.hasProperty('DATAPLUG_STORE_FILE')
+// En CI: -PDATAPLUG_VERSION_CODE=… -PDATAPLUG_VERSION_NAME=…
+def ciVersionCode = project.findProperty('DATAPLUG_VERSION_CODE')
+def ciVersionName = project.findProperty('DATAPLUG_VERSION_NAME')
 
 android {
     namespace 'es.rbalaguer.dataplug'
@@ -11,8 +14,8 @@ android {
         applicationId 'es.rbalaguer.dataplug'
         minSdk 30
         targetSdk 36
-        versionCode 16
-        versionName '1.0.1'
+        versionCode ciVersionCode ? ciVersionCode.toInteger() : 16
+        versionName ciVersionName ?: '1.0.1'
     }
     buildFeatures { buildConfig true }
     signingConfigs {
