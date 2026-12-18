@@ -62,6 +62,28 @@ public final class Signals {
 
     public static Sig get(int url) { return ALL.get(url); }
 
+    /** Rango típico de cada dato, para llenar el anillo de las minigráficas (null = usar el del minuto). */
+    public static float[] range(int url) {
+        switch (url) {
+            case 0x00020000: return new float[]{0, 200};      // velocidad
+            case 0x00040000: return new float[]{0, 6500};     // rpm
+            case CALC_L100: return new float[]{0, 30};
+            case CALC_LH: case 0x00020009: return new float[]{0, 20};
+            case 0x0002001a: return new float[]{0, 20};
+            case 0x00040026: case 0x00040027: case 0x00040005: case 0x00020001: return new float[]{0, 100};
+            case 0x00040001: return new float[]{0, 130};      // refrigerante
+            case 0x00020030: case 0x0004000f: return new float[]{0, 150};
+            case 0x0004000d: case 0x00020006: return new float[]{-10, 80};
+            case 0x00040029: return new float[]{0, 900};      // catalizador
+            case 0x00050001: case 0x00140001: return new float[]{11, 15};
+            case 0x00020002: return new float[]{0, 60};       // litros
+            case 0x00020005: return new float[]{0, 900};      // autonomía
+            case 0x0004000c: case 0x00040016: return new float[]{0, 250};
+            case 0x0004000e: return new float[]{0, 200};
+            default: return null;
+        }
+    }
+
     public static String fmt(double v) {
         if (v == Math.rint(v) && Math.abs(v) < 1e9) return String.valueOf((long) v);
         return String.format(Locale.US, "%.2f", v).replaceAll("0+$", "").replaceAll("\\.$", "");

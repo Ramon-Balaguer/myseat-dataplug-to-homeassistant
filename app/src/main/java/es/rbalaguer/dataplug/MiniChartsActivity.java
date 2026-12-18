@@ -82,11 +82,12 @@ public class MiniChartsActivity extends Activity {
             name.setSingleLine(true);
             TextView value = Ui.text(this, th.text, 18, true);
             value.setTypeface(th.numberFace());
-            LineChart chart = new LineChart(this, th);
-            chart.setCompact(true);
+            MiniGauge chart = new MiniGauge(this, th);
             cell.addView(name);
             cell.addView(value);
-            cell.addView(chart, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(70)));
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
+            glp.topMargin = dp(4);
+            cell.addView(chart, glp);
             cell.setOnClickListener(v -> startActivity(new Intent(this, ChartActivity.class)
                     .putExtra("url", url).putExtra("range", WINDOW)));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -119,7 +120,7 @@ public class MiniChartsActivity extends Activity {
             Float v = vals.get(url);
             ((TextView) c[1]).setText(v == null ? "—" : Signals.fmtWithUnit(url, v));
             Signals.Sig s = Signals.get(url);
-            ((LineChart) c[2]).setData(st.samples(url, from), from, to, s == null ? "" : s.unit);
+            ((MiniGauge) c[2]).setData(url, st.samples(url, from), from, to);
         }
     }
 }

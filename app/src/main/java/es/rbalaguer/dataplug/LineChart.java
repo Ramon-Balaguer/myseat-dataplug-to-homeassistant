@@ -74,13 +74,21 @@ public class LineChart extends View {
     /** Dibuja la gráfica en un bitmap (para Android Auto, que no admite vistas propias). */
     public static android.graphics.Bitmap render(Context c, List<double[]> data, long from, long to,
                                                  String unit, int w, int h, boolean compact) {
-        LineChart v = new LineChart(c, ThemeSpec.CAR);
+        return render(c, ThemeSpec.CAR, data, from, to, unit, w, h, compact);
+    }
+
+    /** Igual, con los colores y el fondo del tema (Android Auto). */
+    public static android.graphics.Bitmap render(Context c, ThemeSpec t, List<double[]> data, long from, long to,
+                                                 String unit, int w, int h, boolean compact) {
+        LineChart v = new LineChart(c, t);
         v.setCompact(compact);
         v.setData(data, from, to, unit);
         v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
         v.layout(0, 0, w, h);
         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
-        v.draw(new Canvas(b));
+        Canvas cv = new Canvas(b);
+        if (t != ThemeSpec.CAR) MiniGauge.paintTile(cv, t, w, h, w / 360f);
+        v.draw(cv);
         return b;
     }
 

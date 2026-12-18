@@ -45,6 +45,7 @@ public class MiniChartsScreen extends Screen implements DefaultLifecycleObserver
             max = c.getCarService(ConstraintManager.class).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID);
         } catch (Exception ignored) { }
         long to = System.currentTimeMillis(), from = to - 60_000L;
+        ThemeSpec theme = ThemeSpec.current(c);
         ItemList.Builder list = new ItemList.Builder();
         int n = 0;
         for (int url : ValuesScreen.ORDER_ALL) {
@@ -53,7 +54,7 @@ public class MiniChartsScreen extends Screen implements DefaultLifecycleObserver
             Signals.Sig s = Signals.get(url);
             if (v == null || s == null) continue;
             CarIcon img = new CarIcon.Builder(IconCompat.createWithBitmap(
-                    LineChart.render(c, st.samples(url, from), from, to, s.unit, 360, 200, true))).build();
+                    MiniGauge.render(c, theme, url, st.samples(url, from), from, to, 480, 240))).build();
             list.addItem(new GridItem.Builder()
                     .setTitle(s.name)
                     .setText(Signals.fmtWithUnit(url, v))

@@ -2,6 +2,7 @@
 • Nueva pantalla principal con la velocidad en grande, las revoluciones en un anillo y tarjetas en vivo.
 • Pantalla «En vivo» a pantalla completa que no se apaga.
 • Android Auto: toca un valor para verlo en vivo (1 minuto o 1 hora) y minigráficas del último minuto.
-• Minigráficas del último minuto también en el móvil.
+• Minigráficas «anillo + tendencia» del último minuto en el móvil y en Android Auto.
+• Las gráficas de Android Auto siguen el tema elegido.
 • Botón «Reconectar MQTT» y reintentos automáticos más largos.
 • Al desconectarse del coche, velocidad, revoluciones y consumos vuelven a 0.

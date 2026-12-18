@@ -59,7 +59,7 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
         }
         if (c.getCarAppApiLevel() >= 4) {
             pane.setImage(new CarIcon.Builder(IconCompat.createWithBitmap(
-                    LineChart.render(c, data, from, to, unit, 720, 400, false))).build());
+                    LineChart.render(c, ThemeSpec.current(c), data, from, to, unit, 720, 400, false))).build());
         }
         pane.addAction(rangeAction("1 minuto", 60_000L));
         pane.addAction(rangeAction("1 hora", 3600_000L));

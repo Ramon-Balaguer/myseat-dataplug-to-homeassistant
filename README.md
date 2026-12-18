@@ -27,7 +27,11 @@ the **BT PIN printed on the dongle's label / box**.
   ignition goes off. No buttons to press.
 - **Android Auto**: a screen with the connection status and the main values (IoT
   category). Tap a value to see it live with a 1‑minute or 1‑hour chart; *Minigráficas*
-  shows live 1‑minute mini charts of every value. For sideloaded builds enable *Unknown sources* in Android Auto's developer
+  shows live 1‑minute "ring + trend" mini charts of every value. The chart images follow
+  the theme chosen on the phone ([mockups](docs/android-auto)).
+- **Themes**: five visual styles chosen in *Ajustes → Tema* — Aurora Glass, Neón Velocidad,
+  Cockpit Carbono, Pista Minimal, Océano Fluido ([mockups](docs/estilos)) — and a
+  full‑screen, always‑on **live view** (*En vivo*). For sideloaded builds enable *Unknown sources* in Android Auto's developer
   settings.
 - **Home Assistant via MQTT discovery**: a `SEAT` device appears with one sensor per
   value, a `Connected` binary sensor and a `Last reading` timestamp.
@@ -288,7 +292,9 @@ Store listing texts and graphics are in [`docs/play`](docs/play); the privacy po
 | `BtReceiver.java` | car Bluetooth connected/disconnected → start/stop |
 | `CarPresenceService.java` | Companion Device Manager presence of the associated car |
 | `CarDataService.java`, `ValuesScreen.java`, `DetailScreen.java`, `MiniChartsScreen.java` | Android Auto screens |
-| `MiniChartsActivity.java` | live 1‑minute mini charts on the phone |
+| `MiniChartsActivity.java`, `MiniGauge.java` | live 1‑minute "ring + trend" mini charts |
+| `ThemeSpec.java`, `BackgroundView.java`, `SpeedRing.java`, `DashboardView.java`, `Ui.java` | themes and live dashboard |
+| `LiveActivity.java` | full‑screen live view |
 | `Sync.java`, `Mqtt.java` | HA discovery, state JSON, minimal MQTT 3.1.1 client |
 | `Store.java` | last values + SQLite history (`historico.db`) |
 | `FlushJob.java` | sends pending data when the network comes back |
