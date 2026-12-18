@@ -50,6 +50,18 @@ public class CarService extends Service {
     private Mqtt mqtt;
     private final Set<String> discovered = new HashSet<>();
     private volatile long idleSince;
+    private volatile long backoffUntil;
+    private volatile int mqttFails;
+
+    /** Botón «Reconectar MQTT»: cierra la conexión y lo intenta ya. */
+    void reconnectMqtt() {
+        closeMqtt(false);
+        backoffUntil = 0;
+        mqttFails = 0;
+        linkDirty = true;
+        setMqtt("reconectando…");
+        log(this, "Reconexión MQTT pedida por el usuario.");
+    }
 
     // ------------------------------------------------------------------ arranque
 
@@ -264,7 +276,8 @@ public class CarService extends Service {
     }
 
     private void syncLoop() {
-        long lastPing = 0, backoffUntil = 0;
+        long lastPing = 0;
+        backoffUntil = 0;
         while (running) {
             SystemClock.sleep(2000);
             long now = SystemClock.elapsedRealtime();
@@ -273,7 +286,8 @@ public class CarService extends Service {
             if (!active) {
                 if (idleSince == 0) idleSince = now;
                 if (!pending && now - idleSince > 10_000) break;
-                if (pending && now - idleSince > 10 * 60_000) { FlushJob.schedule(this); break; }
+                // sin coche: seguir intentando 15 min (la VPN puede tardar) y luego dejarlo a FlushJob
+                if (pending && now - idleSince > 15 * 60_000) break;   // lo deja a FlushJob (abajo)
             }
             if (Config.mqttPass(this).isEmpty()) { setMqtt("sin configurar"); if (!active && now - idleSince > 10_000) break; continue; }
             if (now < backoffUntil) continue;
@@ -282,6 +296,7 @@ public class CarService extends Service {
                     mqtt = Sync.connect(this);
                     discovered.clear();
                     linkDirty = true;
+                    mqttFails = 0;
                     setMqtt("conectado a " + Config.mqttHost(this));
                     log(this, "MQTT conectado.");
                 }
@@ -300,13 +315,17 @@ public class CarService extends Service {
                     lastPing = now;
                 }
             } catch (IOException e) {
-                setMqtt("sin conexión (" + e.getMessage() + ")");
+                mqttFails++;
+                long wait = mqttFails <= 8 ? 15_000 : 60_000;   // 2 min cada 15 s, luego cada minuto
+                backoffUntil = now + wait;
+                String at = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date(System.currentTimeMillis() + wait));
+                setMqtt("sin conexión (" + e.getMessage() + ") · reintento a las " + at);
+                if (mqttFails == 1 || mqttFails % 10 == 0) log(this, "MQTT sin conexión (" + mqttFails + "): " + e.getMessage());
                 closeMqtt(false);
-                backoffUntil = now + 15_000;
             }
         }
         closeMqtt(true);
-        if (Store.get(this).dirty()) FlushJob.schedule(this);
+        if (Store.get(this).dirty()) FlushJob.schedule(this, true);
         running = false;
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();

@@ -115,6 +115,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
         c.addView(plugView);
         mqttView = new TextView(this);
         c.addView(mqttView);
+        c.addView(btn("Reconectar MQTT", v -> reconnectMqtt()));
         c.addView(row(
                 btn("Conectar ahora", v -> { saveSettings(); CarService.start(this, CarService.ACTION_MANUAL); }),
                 btn("Desconectar", v -> CarService.start(this, CarService.ACTION_STOP))));
@@ -368,10 +369,35 @@ public class MainActivity extends Activity implements CarService.UiListener {
 
     // ------------------------------------------------------------------ estado y valores
 
+    /** Si el servicio está activo, reconecta ya; si no, intenta un envío ahora mismo. */
+    private void reconnectMqtt() {
+        saveSettings();
+        CarService s = CarService.instance;
+        if (s != null) { s.reconnectMqtt(); return; }
+        mqttView.setText("MQTT: conectando…");
+        new Thread(() -> {
+            boolean ok = Sync.flushOnce(this);
+            if (ok) FlushJob.cancel(this);
+            else if (Store.get(this).dirty()) FlushJob.schedule(this, true);
+            h.post(this::refreshStatus);
+        }).start();
+    }
+
     private void refreshStatus() {
         plugView.setText(CarService.instance != null ? CarService.plugStatus : "Esperando al coche");
-        mqttView.setText("MQTT: " + (CarService.instance != null ? CarService.mqttStatus
-                : Store.get(this).dirty() ? "datos pendientes de enviar" : "al día"));
+        String mq;
+        if (CarService.instance != null) {
+            mq = CarService.mqttStatus;
+        } else {
+            mq = Store.get(this).dirty() ? "datos pendientes de enviar" : "al día";
+            String last = Config.p(this).getString("mqtt_last", null);
+            if (last != null) mq += " · último intento: " + last;
+            long retry = Config.p(this).getLong("mqtt_retry_at", 0);
+            if (retry > System.currentTimeMillis() && Store.get(this).dirty()) {
+                mq += " · reintento hacia las " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(new java.util.Date(retry));
+            }
+        }
+        mqttView.setText("MQTT: " + mq);
         String car = Config.carName(this);
         carView.setText(car == null ? "Sin elegir" : car);
         fuelBtn.setText("diesel".equals(Config.fuel(this)) ? "Diésel (cálculo orientativo) · cambiar" : "Gasolina · cambiar");

@@ -32,7 +32,10 @@ the **BT PIN printed on the dongle's label / box**.
 - **Home Assistant via MQTT discovery**: a `SEAT` device appears with one sensor per
   value, a `Connected` binary sensor and a `Last reading` timestamp.
 - **Works offline**: values are stored on the phone and published as soon as the broker
-  is reachable again (home Wi‑Fi, VPN such as Tailscale, …).
+  is reachable again (home Wi‑Fi, VPN such as Tailscale, …). While connected to the car the
+  app retries every 15 s (then every minute); after the car disconnects it keeps trying for
+  15 minutes and then a background job retries every 10 minutes or more (10, 20, 30…).
+  A *Reconectar MQTT* button forces an immediate attempt.
 - **History and charts in the app**: tap any value to see its chart (1 min and 1 h live,
   24 h, 7 d, 30 d, 1 year) with a touch read‑out and the list of recorded values; the
   *Minigráficas* button opens live 1‑minute mini charts of every value.

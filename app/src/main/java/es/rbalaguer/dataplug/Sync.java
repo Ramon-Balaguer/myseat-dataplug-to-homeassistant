@@ -103,8 +103,11 @@ final class Sync {
             Mqtt m = connect(c);
             publish(m, c, new java.util.HashSet<>(), "offline");
             m.disconnect();
+            Config.p(c).edit().putString("mqtt_last", "enviado " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.ROOT).format(new java.util.Date())).apply();
+            CarService.log(c, "Reenvío MQTT completado.");
             return true;
         } catch (IOException e) {
+            Config.p(c).edit().putString("mqtt_last", "sin conexión (" + e.getMessage() + ")").apply();
             CarService.log(c, "Reenvío MQTT pendiente: " + e.getMessage());
             return false;
         }
