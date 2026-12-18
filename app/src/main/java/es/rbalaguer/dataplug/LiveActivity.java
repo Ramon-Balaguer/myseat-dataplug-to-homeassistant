@@ -37,6 +37,7 @@ public class LiveActivity extends Activity {
         super.onCreate(b);
         ThemeSpec t = ThemeSpec.current(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().getDecorView();
         WindowInsetsController wc = getWindow().getInsetsController();
         if (wc != null) {
             wc.hide(WindowInsets.Type.systemBars());

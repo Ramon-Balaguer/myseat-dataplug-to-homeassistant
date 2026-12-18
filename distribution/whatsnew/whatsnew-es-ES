@@ -1,6 +1,5 @@
+• Corrige el cierre de la app al abrirla en la versión 1.0.4.
 • 5 temas a elegir en Ajustes → Tema (Neón Velocidad por defecto).
 • Nueva pantalla principal en vivo y pantalla «En vivo» a pantalla completa.
-• Android Auto: valores en vivo (1 min / 1 h) y minigráficas «anillo + tendencia» con el tema elegido.
-• Minigráficas del último minuto en el móvil.
+• Android Auto: valores en vivo (1 min / 1 h) y minigráficas «anillo + tendencia».
 • Botón «Reconectar MQTT» y reintentos más largos.
-• Al desconectarse, velocidad, revoluciones y consumos vuelven a 0.

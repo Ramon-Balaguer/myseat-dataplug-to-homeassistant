@@ -103,6 +103,7 @@ public final class ThemeSpec {
 
     /** Iconos de la barra de estado/navegación claros u oscuros según el tema. */
     public void applyBars(Activity a) {
+        a.getWindow().getDecorView();   // crea la ventana si aún no existe (si no, getInsetsController falla)
         WindowInsetsController wc = a.getWindow().getInsetsController();
         if (wc == null) return;
         int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
