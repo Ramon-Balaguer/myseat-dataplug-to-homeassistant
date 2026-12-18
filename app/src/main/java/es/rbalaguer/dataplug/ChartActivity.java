@@ -19,11 +19,23 @@ import java.util.Locale;
 
 /** Histórico y gráfica de un dato. */
 public class ChartActivity extends Activity {
+    private static final long[] SPANS = {60_000L, 3600_000L, 24 * 3600_000L, 7 * 24 * 3600_000L, 30 * 24 * 3600_000L, 365 * 24 * 3600_000L};
     private int url;
     private LineChart chart;
     private LinearLayout table;
     private TextView summary;
     private long range = 24 * 3600_000L;
+    private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Los rangos cortos se refrescan en vivo. */
+    private final Runnable live = new Runnable() {
+        @Override public void run() {
+            if (range <= 3600_000L) load();
+            h.postDelayed(this, range <= 60_000L ? 1000 : 5000);
+        }
+    };
+
+    @Override protected void onResume() { super.onResume(); h.postDelayed(live, 1000); }
+    @Override protected void onPause() { h.removeCallbacks(live); super.onPause(); }
     private final java.util.List<Button> rangeButtons = new java.util.ArrayList<>();
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -32,6 +44,7 @@ public class ChartActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         url = getIntent().getIntExtra("url", 0);
+        range = getIntent().getLongExtra("range", range);
         Signals.Sig sig = Signals.get(url);
         setTitle(sig == null ? String.format("0x%08X", url) : sig.name);
 
@@ -57,8 +70,8 @@ public class ChartActivity extends Activity {
         root.addView(summary);
 
         LinearLayout ranges = new LinearLayout(this);
-        long[] spans = {3600_000L, 24 * 3600_000L, 7 * 24 * 3600_000L, 30 * 24 * 3600_000L, 365 * 24 * 3600_000L};
-        String[] names = {"1 h", "24 h", "7 d", "30 d", "1 año"};
+        long[] spans = SPANS;
+        String[] names = {"1 min", "1 h", "24 h", "7 d", "30 d", "1 año"};
         for (int i = 0; i < spans.length; i++) {
             long sp = spans[i];
             Button bt = new Button(this);
@@ -97,8 +110,7 @@ public class ChartActivity extends Activity {
         List<double[]> data = Store.get(this).samples(url, from);
         chart.setData(data, from, to, sig == null ? "" : sig.unit);
         for (int i = 0; i < rangeButtons.size(); i++) {
-            long[] spans = {3600_000L, 24 * 3600_000L, 7 * 24 * 3600_000L, 30 * 24 * 3600_000L, 365 * 24 * 3600_000L};
-            rangeButtons.get(i).setTypeface(spans[i] == range ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            rangeButtons.get(i).setTypeface(SPANS[i] == range ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
         if (data.isEmpty()) {
             summary.setText("Sin datos en este periodo");

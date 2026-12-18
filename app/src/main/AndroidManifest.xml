@@ -36,6 +36,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".MiniChartsActivity"
+            android:exported="false"
+            android:label="Último minuto"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+        <activity
             android:name=".ChartActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />

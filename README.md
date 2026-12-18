@@ -26,14 +26,16 @@ the **BT PIN printed on the dongle's label / box**.
   foreground service starts, connects to the DataPlug and keeps reading until the
   ignition goes off. No buttons to press.
 - **Android Auto**: a screen with the connection status and the main values (IoT
-  category). For sideloaded builds enable *Unknown sources* in Android Auto's developer
+  category). Tap a value to see it live with a 1‑minute or 1‑hour chart; *Minigráficas*
+  shows live 1‑minute mini charts of every value. For sideloaded builds enable *Unknown sources* in Android Auto's developer
   settings.
 - **Home Assistant via MQTT discovery**: a `SEAT` device appears with one sensor per
   value, a `Connected` binary sensor and a `Last reading` timestamp.
 - **Works offline**: values are stored on the phone and published as soon as the broker
   is reachable again (home Wi‑Fi, VPN such as Tailscale, …).
-- **History and charts in the app**: tap any value to see its chart (1 h, 24 h, 7 d,
-  30 d, 1 year) with a touch read‑out and the list of recorded values.
+- **History and charts in the app**: tap any value to see its chart (1 min and 1 h live,
+  24 h, 7 d, 30 d, 1 year) with a touch read‑out and the list of recorded values; the
+  *Minigráficas* button opens live 1‑minute mini charts of every value.
 - **Calculated instantaneous consumption**: many cars report the instantaneous
   consumption as "no data", so the app derives it from the intake air mass flow:
   `L/h = MAF[g/s] × 3600 / (AFR × fuel density)` with AFR 14.7 and 745 g/L for petrol
@@ -282,7 +284,8 @@ Store listing texts and graphics are in [`docs/play`](docs/play); the privacy po
 | `CarService.java` | foreground service: dongle loop, MQTT loop, notification, log |
 | `BtReceiver.java` | car Bluetooth connected/disconnected → start/stop |
 | `CarPresenceService.java` | Companion Device Manager presence of the associated car |
-| `CarDataService.java`, `ValuesScreen.java` | Android Auto screen |
+| `CarDataService.java`, `ValuesScreen.java`, `DetailScreen.java`, `MiniChartsScreen.java` | Android Auto screens |
+| `MiniChartsActivity.java` | live 1‑minute mini charts on the phone |
 | `Sync.java`, `Mqtt.java` | HA discovery, state JSON, minimal MQTT 3.1.1 client |
 | `Store.java` | last values + SQLite history (`historico.db`) |
 | `FlushJob.java` | sends pending data when the network comes back |

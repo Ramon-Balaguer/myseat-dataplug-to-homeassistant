@@ -104,6 +104,11 @@ public class MainActivity extends Activity implements CarService.UiListener {
         sv.addView(c);
         root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        Button minis = btn("📈 Minigráficas", v -> startActivity(new Intent(this, MiniChartsActivity.class)));
+        LinearLayout top = new LinearLayout(this);
+        top.addView(minis, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        c.addView(top);
+
         plugView = new TextView(this);
         plugView.setTextSize(17);
         plugView.setTypeface(Typeface.DEFAULT_BOLD);

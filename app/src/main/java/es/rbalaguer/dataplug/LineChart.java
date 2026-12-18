@@ -30,6 +30,7 @@ public class LineChart extends View {
     private long from, to;
     private String unit = "";
     private float touchX = -1;
+    private boolean compact;
 
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint grid = new Paint();
@@ -58,6 +59,22 @@ public class LineChart extends View {
         dot.setColor(SERIES);
         setBackgroundColor(SURFACE);
         setContentDescription("Gráfica");
+    }
+
+    /** Modo minigráfica: sin ejes ni etiquetas, solo la línea y el punto final. */
+    public void setCompact(boolean c) { compact = c; invalidate(); }
+
+    /** Dibuja la gráfica en un bitmap (para Android Auto, que no admite vistas propias). */
+    public static android.graphics.Bitmap render(Context c, List<double[]> data, long from, long to,
+                                                 String unit, int w, int h, boolean compact) {
+        LineChart v = new LineChart(c);
+        v.setCompact(compact);
+        v.setData(data, from, to, unit);
+        v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+        v.layout(0, 0, w, h);
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        return b;
     }
 
     public void setData(List<double[]> data, long from, long to, String unit) {
@@ -101,9 +118,10 @@ public class LineChart extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
         float left = 8 * d, right = w - 56 * d, top = 12 * d, bottom = h - 24 * d;
+        if (compact) { left = 6 * d; right = w - 10 * d; top = 8 * d; bottom = h - 8 * d; }
         if (data.isEmpty() || to <= from) {
             label.setTextAlign(Paint.Align.CENTER);
-            c.drawText("Sin datos en este periodo", w / 2, h / 2, label);
+            c.drawText(compact ? "—" : "Sin datos en este periodo", w / 2, h / 2, label);
             return;
         }
         double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
@@ -111,22 +129,25 @@ public class LineChart extends View {
         double[] sc = niceScale(lo, hi);
         double ymin = sc[0], ymax = sc[1];
 
-        // cuadrícula horizontal y etiquetas del eje Y (a la derecha)
-        label.setTextAlign(Paint.Align.LEFT);
-        for (double v = ymin; v <= ymax + sc[2] / 2; v += sc[2]) {
-            float y = (float) (bottom - (v - ymin) / (ymax - ymin) * (bottom - top));
-            c.drawLine(left, y, right, y, grid);
-            c.drawText(Signals.fmt(v), right + 6 * d, y + 4 * d, label);
-        }
-        // eje X: 4 marcas de tiempo
         long span = to - from;
-        SimpleDateFormat tf = new SimpleDateFormat(span <= 36 * 3600_000L ? "HH:mm" : "dd/MM", Locale.ROOT);
-        label.setTextAlign(Paint.Align.CENTER);
-        for (int i = 0; i <= 3; i++) {
-            long t = from + span * i / 3;
-            float x = left + (right - left) * i / 3f;
-            label.setTextAlign(i == 0 ? Paint.Align.LEFT : i == 3 ? Paint.Align.RIGHT : Paint.Align.CENTER);
-            c.drawText(tf.format(new Date(t)), x, h - 6 * d, label);
+        if (!compact) {
+            // cuadrícula horizontal y etiquetas del eje Y (a la derecha)
+            label.setTextAlign(Paint.Align.LEFT);
+            for (double v = ymin; v <= ymax + sc[2] / 2; v += sc[2]) {
+                float y = (float) (bottom - (v - ymin) / (ymax - ymin) * (bottom - top));
+                c.drawLine(left, y, right, y, grid);
+                c.drawText(Signals.fmt(v), right + 6 * d, y + 4 * d, label);
+            }
+            // eje X: 4 marcas de tiempo
+            SimpleDateFormat tf = new SimpleDateFormat(span <= 2 * 3600_000L ? "HH:mm:ss" : span <= 36 * 3600_000L ? "HH:mm" : "dd/MM", Locale.ROOT);
+            for (int i = 0; i <= 3; i++) {
+                long t = from + span * i / 3;
+                float x = left + (right - left) * i / 3f;
+                label.setTextAlign(i == 0 ? Paint.Align.LEFT : i == 3 ? Paint.Align.RIGHT : Paint.Align.CENTER);
+                c.drawText(tf.format(new Date(t)), x, h - 6 * d, label);
+            }
+        } else {
+            c.drawLine(left, bottom, right, bottom, grid);
         }
 
         // línea escalonada
@@ -147,7 +168,7 @@ public class LineChart extends View {
         c.drawCircle(Math.max(endX, lastX), lastY, 4 * d, dot);
 
         // lectura al tocar
-        if (touchX >= left && touchX <= right) {
+        if (!compact && touchX >= left && touchX <= right) {
             long t = (long) (from + (touchX - left) / (right - left) * span);
             double[] cur = null;
             for (double[] p : data) { if (p[0] <= t) cur = p; else break; }
