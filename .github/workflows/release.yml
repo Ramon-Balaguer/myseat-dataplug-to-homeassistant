@@ -80,6 +80,6 @@ jobs:
           packageName: es.rbalaguer.dataplug
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           releaseName: ${{ steps.version.outputs.name }}
-          track: ${{ inputs.track || 'internal' }}
+          tracks: ${{ inputs.track || 'internal' }}
           status: completed
           whatsNewDirectory: distribution/whatsnew
