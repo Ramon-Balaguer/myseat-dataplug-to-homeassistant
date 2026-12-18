@@ -30,10 +30,13 @@ android {
     }
     buildTypes {
         debug {
-            manifestPlaceholders = [diagExported: 'true']
+            // Se instala junto a la versión de Play como otra app: «DataPlug Dev»
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+            manifestPlaceholders = [diagExported: 'true', appLabel: 'DataPlug Dev']
         }
         release {
-            manifestPlaceholders = [diagExported: 'false']
+            manifestPlaceholders = [diagExported: 'false', appLabel: 'DataPlug Bridge']
             if (hasReleaseKey) signingConfig signingConfigs.release
         }
     }
