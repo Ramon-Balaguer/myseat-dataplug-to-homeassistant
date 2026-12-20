@@ -39,7 +39,21 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
     @NonNull
     @Override
     public Template onGetTemplate() {
-        CarContext c = getCarContext();
+        try {
+            return build();
+        } catch (Exception e) {
+            return ValuesScreen.errorTemplate(App.report(getCarContext(), "detalle", e));
+        }
+    }
+
+    private Template build() {
+        return template(getCarContext(), url, span, getCarContext().getCarAppApiLevel(),
+                sp -> () -> { span = sp; invalidate(); });
+    }
+
+    /** Monta el detalle de un dato (también la usa la autoprueba sin coche). */
+    static Template template(android.content.Context c, int url, long span, int apiLevel,
+                             java.util.function.LongFunction<androidx.car.app.model.OnClickListener> setSpan) {
         Signals.Sig sig = Signals.get(url);
         String name = sig == null ? String.format("0x%08X", url) : sig.name;
         String unit = sig == null ? "" : sig.unit;
@@ -57,21 +71,22 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
                     .addText("mín " + Signals.fmt(mn) + " · máx " + Signals.fmt(mx) + (unit.isEmpty() ? "" : " " + unit))
                     .build());
         }
-        if (c.getCarAppApiLevel() >= 4) {
+        if (apiLevel >= 4) {
             pane.setImage(new CarIcon.Builder(IconCompat.createWithBitmap(
                     LineChart.render(c, ThemeSpec.current(c), data, from, to, unit, 720, 400, false))).build());
         }
-        pane.addAction(rangeAction("1 minuto", 60_000L));
-        pane.addAction(rangeAction("1 hora", 3600_000L));
+        pane.addAction(rangeAction("1 minuto", 60_000L, span, setSpan));
+        pane.addAction(rangeAction("1 hora", 3600_000L, span, setSpan));
         return new PaneTemplate.Builder(pane.build())
                 .setTitle(name)
                 .setHeaderAction(Action.BACK)
                 .build();
     }
 
-    private Action rangeAction(String title, long s) {
-        Action.Builder b = new Action.Builder().setTitle(title).setOnClickListener(() -> { span = s; invalidate(); });
-        if (span == s) b.setFlags(Action.FLAG_PRIMARY);
+    private static Action rangeAction(String title, long s, long current,
+                                      java.util.function.LongFunction<androidx.car.app.model.OnClickListener> setSpan) {
+        Action.Builder b = new Action.Builder().setTitle(title).setOnClickListener(setSpan.apply(s));
+        if (current == s) b.setFlags(Action.FLAG_PRIMARY);
         return b.build();
     }
 }

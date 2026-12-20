@@ -37,13 +37,27 @@ public class MiniChartsScreen extends Screen implements DefaultLifecycleObserver
     @NonNull
     @Override
     public Template onGetTemplate() {
+        try {
+            return build();
+        } catch (Exception e) {
+            return ValuesScreen.errorTemplate(App.report(getCarContext(), "minigráficas", e));
+        }
+    }
+
+    private Template build() {
         CarContext c = getCarContext();
-        Store st = Store.get(c);
-        Map<Integer, Float> vals = st.values();
         int max = 12;
         try {
             max = c.getCarService(ConstraintManager.class).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID);
         } catch (Exception ignored) { }
+        return template(c, max, url -> () -> getScreenManager().push(new DetailScreen(c, url)));
+    }
+
+    /** Monta la cuadrícula de minigráficas (también la usa la autoprueba sin coche). */
+    static Template template(android.content.Context c, int max,
+                             java.util.function.IntFunction<androidx.car.app.model.OnClickListener> open) {
+        Store st = Store.get(c);
+        Map<Integer, Float> vals = st.values();
         long to = System.currentTimeMillis(), from = to - 60_000L;
         ThemeSpec theme = ThemeSpec.current(c);
         ItemList.Builder list = new ItemList.Builder();
@@ -59,7 +73,7 @@ public class MiniChartsScreen extends Screen implements DefaultLifecycleObserver
                     .setTitle(s.name)
                     .setText(Signals.fmtWithUnit(url, v))
                     .setImage(img, GridItem.IMAGE_TYPE_LARGE)
-                    .setOnClickListener(() -> getScreenManager().push(new DetailScreen(c, url)))
+                    .setOnClickListener(open.apply(url))
                     .build());
             n++;
         }

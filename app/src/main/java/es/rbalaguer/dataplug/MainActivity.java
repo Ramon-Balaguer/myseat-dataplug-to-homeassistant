@@ -246,6 +246,8 @@ public class MainActivity extends Activity implements CarService.UiListener {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             if (p.length >= 4) ci.putExtra("from", Long.parseLong(p[2])).putExtra("to", Long.parseLong(p[3]));
             startActivity(ci);
+        } else if (a.equals("aatest")) {
+            aaSelfTest();
         } else if (a.equals("manual")) CarService.start(this, CarService.ACTION_MANUAL);
         else if (a.equals("stop")) CarService.start(this, CarService.ACTION_STOP);
     }
@@ -278,6 +280,25 @@ public class MainActivity extends Activity implements CarService.UiListener {
                 .putString("mqtt_user", userEdit.getText().toString().trim())
                 .putString("mqtt_pass", passEdit.getText().toString())
                 .apply();
+    }
+
+    /** Monta las pantallas de Android Auto sin coche para detectar errores de plantilla. */
+    private void aaSelfTest() {
+        androidx.car.app.model.OnClickListener noop = () -> { };
+        String[] names = {"lista", "detalle 1 min", "detalle 1 h", "minigráficas"};
+        for (int i = 0; i < names.length; i++) {
+            try {
+                switch (i) {
+                    case 0: ValuesScreen.template(this, 6, noop, noop, u -> noop); break;
+                    case 1: DetailScreen.template(this, Signals.URL_SPEED, 60_000L, 7, sp -> noop); break;
+                    case 2: DetailScreen.template(this, Signals.URL_SPEED, 3600_000L, 7, sp -> noop); break;
+                    default: MiniChartsScreen.template(this, 12, u -> noop); break;
+                }
+                CarService.log(this, "Autoprueba Android Auto · " + names[i] + ": OK");
+            } catch (Throwable e) {
+                App.report(this, "autoprueba " + names[i], e);
+            }
+        }
     }
 
     private void chooseTheme() {
