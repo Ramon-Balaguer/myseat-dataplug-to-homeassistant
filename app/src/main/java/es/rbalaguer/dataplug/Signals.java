@@ -92,6 +92,22 @@ public final class Signals {
         return String.format(Locale.US, "%.2f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
     }
 
+    /** Decimales con sentido para mostrar cada dato en grande. */
+    public static int decimals(int url) {
+        switch (url) {
+            case CALC_L100: case CALC_LH: case 0x00020009: case 0x0002001a:
+            case 0x00020002: case 0x00050001: case 0x00140001: case 0x0004000e:
+                return 1;
+            default:
+                return 0;
+        }
+    }
+
+    /** Número con coma decimal y separador de miles español (p. ej. «7,2», «128.167»). */
+    public static String fmtEs(int url, double v) {
+        return String.format(java.util.Locale.GERMANY, "%,." + decimals(url) + "f", v);
+    }
+
     public static String fmtWithUnit(int url, double v) {
         Sig s = get(url);
         return fmt(v) + (s == null || s.unit.isEmpty() ? "" : " " + s.unit);

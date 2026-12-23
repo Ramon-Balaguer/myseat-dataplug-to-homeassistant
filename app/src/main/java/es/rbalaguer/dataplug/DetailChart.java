@@ -99,7 +99,7 @@ public final class DetailChart {
 
         // valor actual en grande (esquina superior izquierda)
         double now = data.get(data.size() - 1)[1];
-        String num = Signals.fmt(now);
+        String num = Signals.fmtEs(url, now);
         txt.setTypeface(t.numberFace());
         txt.setTextSize(big);
         txt.setColor(t.text);
@@ -118,8 +118,8 @@ public final class DetailChart {
         txt.setColor(t.text2);
         txt.setTextSize(big * 0.3f);
         txt.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("máx " + Signals.fmt(vmax), w - pr, big * 0.55f, txt);
-        c.drawText("mín " + Signals.fmt(vmin), w - pr, big * 0.95f, txt);
+        c.drawText("máx " + Signals.fmtEs(url, vmax), w - pr, big * 0.55f, txt);
+        c.drawText("mín " + Signals.fmtEs(url, vmin), w - pr, big * 0.95f, txt);
 
         // eje de tiempo
         txt.setTextSize(20 * d);
