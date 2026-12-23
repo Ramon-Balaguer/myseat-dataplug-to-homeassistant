@@ -62,24 +62,22 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
         Float now = Store.get(c).values().get(url);
 
         Pane.Builder pane = new Pane.Builder();
-        pane.addRow(new Row.Builder().setTitle("Ahora")
-                .addText(now == null ? "Sin datos" : Signals.fmtWithUnit(url, now)).build());
-        if (!data.isEmpty()) {
-            double mn = Double.MAX_VALUE, mx = -Double.MAX_VALUE;
-            for (double[] p : data) { mn = Math.min(mn, p[1]); mx = Math.max(mx, p[1]); }
-            pane.addRow(new Row.Builder().setTitle(span <= 60_000L ? "Último minuto" : "Última hora")
-                    .addText("mín " + Signals.fmt(mn) + " · máx " + Signals.fmt(mx) + (unit.isEmpty() ? "" : " " + unit))
-                    .build());
-        }
+        pane.addRow(new Row.Builder().setTitle(span <= 60_000L ? "Último minuto" : "Última hora")
+                .addText(now == null ? "Sin datos" : "Ahora " + Signals.fmtWithUnit(url, now)).build());
         if (apiLevel >= 4) {
             pane.setImage(new CarIcon.Builder(IconCompat.createWithBitmap(
-                    LineChart.render(c, ThemeSpec.current(c), data, from, to, unit, 720, 400, false))).build());
+                    DetailChart.render(ThemeSpec.current(c), url, data, from, to, 1280, 880))).build());
         }
-        pane.addAction(rangeAction("1 minuto", 60_000L, span, setSpan));
-        pane.addAction(rangeAction("1 hora", 3600_000L, span, setSpan));
+        // un único botón pequeño arriba a la derecha que alterna el periodo
+        boolean minute = span <= 60_000L;
+        Action toggle = new Action.Builder()
+                .setTitle(minute ? "1 h" : "1 min")
+                .setOnClickListener(setSpan.apply(minute ? 3600_000L : 60_000L))
+                .build();
         return new PaneTemplate.Builder(pane.build())
                 .setTitle(name)
                 .setHeaderAction(Action.BACK)
+                .setActionStrip(new androidx.car.app.model.ActionStrip.Builder().addAction(toggle).build())
                 .build();
     }
 

@@ -1,0 +1,131 @@
+package es.rbalaguer.dataplug;
+
+import android.graphics.Bitmap;
+import android.graphics.BlurMaskFilter;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+
+import java.util.List;
+
+/**
+ * Gráfica grande para Android Auto: ocupa toda la imagen, con el valor actual en grande
+ * en la esquina superior izquierda y el mínimo/máximo en la derecha.
+ */
+public final class DetailChart {
+    private DetailChart() { }
+
+    public static Bitmap render(ThemeSpec t, int url, List<double[]> data, long from, long to, int w, int h) {
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        float d = w / 820f;                       // escala respecto a la maqueta
+        MiniGauge.paintTile(c, t, w, h, d * 1.2f);
+
+        Signals.Sig sig = Signals.get(url);
+        String unit = sig == null ? "" : sig.unit;
+        float big = 96 * d;
+        float pl = 24 * d, pr = 24 * d, pt = big * 1.9f + 20 * d, pb = 44 * d;
+
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        if (data == null || data.isEmpty()) {
+            txt.setColor(t.text2);
+            txt.setTextSize(34 * d);
+            txt.setTextAlign(Paint.Align.CENTER);
+            c.drawText("Sin datos en este periodo", w / 2f, h / 2f, txt);
+            return b;
+        }
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (double[] q : data) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); }
+        double vmin = lo, vmax = hi;
+        double pad = Math.max((hi - lo) * 0.1, Math.abs(hi) * 0.02 + 1e-3);
+        lo -= pad; hi += pad;
+
+        // cuadrícula
+        p.setColor(t.grid);
+        p.setStrokeWidth(Math.max(1, d));
+        for (int k = 0; k <= 3; k++) {
+            float y = pt + (h - pt - pb) * k / 3f;
+            c.drawLine(pl, y, w - pr, y, p);
+        }
+
+        // línea escalonada (el valor se mantiene hasta que cambia)
+        long span = Math.max(1, to - from);
+        Path line = new Path();
+        float lastX = pl, lastY = 0;
+        for (int i = 0; i < data.size(); i++) {
+            double[] q = data.get(i);
+            float x = (float) (pl + Math.max(0, q[0] - from) / span * (w - pl - pr));
+            float y = (float) (h - pb - (q[1] - lo) / (hi - lo) * (h - pt - pb));
+            if (i == 0) line.moveTo(x, y); else { line.lineTo(x, lastY); line.lineTo(x, y); }
+            lastX = x;
+            lastY = y;
+        }
+        float endX = w - pr;
+        line.lineTo(endX, lastY);
+
+        Path area = new Path(line);
+        area.lineTo(endX, h - pb);
+        area.lineTo(pl, h - pb);
+        area.close();
+        int fill = (t.series & 0x00FFFFFF) | 0x5A000000;
+        p.setShader(new LinearGradient(0, pt, 0, h - pb, fill, fill & 0x00FFFFFF, Shader.TileMode.CLAMP));
+        p.setStyle(Paint.Style.FILL);
+        c.drawPath(area, p);
+        p.setShader(null);
+
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        if (t.bigShadow != 0 || t.glow != 0) {        // brillo del tema
+            p.setColor(t.series);
+            p.setAlpha(150);
+            p.setStrokeWidth(9 * d);
+            p.setMaskFilter(new BlurMaskFilter(8 * d, BlurMaskFilter.Blur.NORMAL));
+            c.drawPath(line, p);
+            p.setMaskFilter(null);
+            p.setAlpha(255);
+        }
+        p.setColor(t.series);
+        p.setStrokeWidth(4 * d);
+        c.drawPath(line, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(t.seriesEnd);
+        c.drawCircle(endX, lastY, 9 * d, p);
+
+        // valor actual en grande (esquina superior izquierda)
+        double now = data.get(data.size() - 1)[1];
+        String num = Signals.fmt(now);
+        txt.setTypeface(t.numberFace());
+        txt.setTextSize(big);
+        txt.setColor(t.text);
+        if (t.bigShadow != 0) txt.setShadowLayer(14 * d, 0, 0, t.bigShadow);
+        float baseline = big + 14 * d;
+        c.drawText(num, pl, baseline, txt);
+        float nw = txt.measureText(num);
+        txt.clearShadowLayer();
+        txt.setTypeface(Typeface.DEFAULT_BOLD);
+        txt.setTextSize(big * 0.38f);
+        txt.setColor(t.ring.length == 1 && !MiniGauge.isLight(t) ? t.ring[0] : t.text2);
+        if (!unit.isEmpty()) c.drawText(" " + unit, pl + nw, baseline, txt);
+
+        // mín / máx (esquina superior derecha)
+        txt.setTypeface(Typeface.DEFAULT);
+        txt.setColor(t.text2);
+        txt.setTextSize(big * 0.3f);
+        txt.setTextAlign(Paint.Align.RIGHT);
+        c.drawText("máx " + Signals.fmt(vmax), w - pr, big * 0.55f, txt);
+        c.drawText("mín " + Signals.fmt(vmin), w - pr, big * 0.95f, txt);
+
+        // eje de tiempo
+        txt.setTextSize(20 * d);
+        c.drawText("ahora", w - pr, h - 14 * d, txt);
+        txt.setTextAlign(Paint.Align.LEFT);
+        c.drawText(span <= 90_000L ? "hace 1 min" : "hace 1 h", pl, h - 14 * d, txt);
+        return b;
+    }
+}

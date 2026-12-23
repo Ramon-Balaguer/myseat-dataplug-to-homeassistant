@@ -299,6 +299,23 @@ public class MainActivity extends Activity implements CarService.UiListener {
                 App.report(this, "autoprueba " + names[i], e);
             }
         }
+        // imagen de muestra de la gráfica grande con datos sintéticos (para revisarla)
+        try {
+            java.util.List<double[]> fake = new java.util.ArrayList<>();
+            long now = System.currentTimeMillis();
+            for (int k = 0; k < 60; k++) {
+                fake.add(new double[]{now - 60_000L + k * 1000L, 62 + 18 * Math.sin(k / 6.0) + 6 * Math.sin(k / 2.3)});
+            }
+            for (ThemeSpec t : ThemeSpec.ALL) {
+                android.graphics.Bitmap bmp = DetailChart.render(t, Signals.URL_SPEED, fake, now - 60_000L, now, 1280, 880);
+                try (java.io.FileOutputStream fo = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "aa-detalle-" + t.id + ".png"))) {
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fo);
+                }
+            }
+            CarService.log(this, "Autoprueba Android Auto · imágenes de muestra guardadas");
+        } catch (Throwable e) {
+            App.report(this, "autoprueba imagen", e);
+        }
     }
 
     private void chooseTheme() {
