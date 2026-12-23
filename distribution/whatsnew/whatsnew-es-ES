@@ -1,5 +1,3 @@
-• Corrige el error al abrir la app en Android Auto.
-• Android Auto: gráfica de detalle mucho más grande, con el valor en la esquina y un botón pequeño para cambiar entre 1 min y 1 h.
-• Si una pantalla de Android Auto falla, muestra un aviso en lugar de cerrarse y lo anota en el registro.
-• Los cierres inesperados quedan anotados en el registro de la app.
-• El consumo instantáneo se muestra siempre en L/100 km.
+• Android Auto: la gráfica de detalle ocupa toda la zona de imagen, con el valor actual en grande en la esquina y el mínimo y el máximo en la otra.
+• Android Auto: un único botón pequeño arriba a la derecha para cambiar entre 1 min y 1 h.
+• Números con coma decimal y decimales según el dato.
