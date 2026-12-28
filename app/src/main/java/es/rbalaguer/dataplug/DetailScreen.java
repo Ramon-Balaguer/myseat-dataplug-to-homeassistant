@@ -61,6 +61,36 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
         List<double[]> data = Store.get(c).samples(url, from);
         Float now = Store.get(c).values().get(url);
 
+        boolean minute = span <= 60_000L;
+        if (apiLevel >= 8) {
+            // Una única casilla «extra grande» con la gráfica: lo más grande que permite Android Auto
+            androidx.car.app.model.CarIcon img = new CarIcon.Builder(IconCompat.createWithBitmap(
+                    DetailChart.render(ThemeSpec.current(c), url, data, from, to, 1280, 880))).build();
+            androidx.car.app.model.GridItem item = new androidx.car.app.model.GridItem.Builder()
+                    .setTitle(now == null ? "Sin datos" : "Ahora " + Signals.fmtWithUnit(url, now))
+                    .setText(minute ? "Último minuto" : "Última hora")
+                    .setImage(img, androidx.car.app.model.GridItem.IMAGE_TYPE_LARGE)
+                    .build();
+            androidx.car.app.model.GridSection section = new androidx.car.app.model.GridSection.Builder()
+                    .setItemSize(androidx.car.app.model.GridSection.ITEM_SIZE_EXTRA_LARGE)
+                    .addItem(item)
+                    .build();
+            Action toggle = new Action.Builder()
+                    .setIcon(new CarIcon.Builder(IconCompat.createWithResource(c, R.drawable.ic_time)).build())
+                    .setTitle(minute ? "1 h" : "1 min")
+                    .setOnClickListener(setSpan.apply(minute ? 3600_000L : 60_000L))
+                    .build();
+            androidx.car.app.model.Header header = new androidx.car.app.model.Header.Builder()
+                    .setTitle(name)
+                    .setStartHeaderAction(Action.BACK)
+                    .addEndHeaderAction(toggle)
+                    .build();
+            return new androidx.car.app.model.SectionedItemTemplate.Builder()
+                    .setHeader(header)
+                    .addSection(section)
+                    .build();
+        }
+
         Pane.Builder pane = new Pane.Builder();
         pane.addRow(new Row.Builder().setTitle(span <= 60_000L ? "Último minuto" : "Última hora")
                 .addText(now == null ? "Sin datos" : "Ahora " + Signals.fmtWithUnit(url, now)).build());
@@ -69,7 +99,6 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
                     DetailChart.render(ThemeSpec.current(c), url, data, from, to, 1280, 880))).build());
         }
         // un único botón pequeño arriba a la derecha que alterna el periodo
-        boolean minute = span <= 60_000L;
         Action toggle = new Action.Builder()
                 .setTitle(minute ? "1 h" : "1 min")
                 .setOnClickListener(setSpan.apply(minute ? 3600_000L : 60_000L))

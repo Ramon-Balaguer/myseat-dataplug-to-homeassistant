@@ -50,11 +50,11 @@ public class MiniChartsScreen extends Screen implements DefaultLifecycleObserver
         try {
             max = c.getCarService(ConstraintManager.class).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID);
         } catch (Exception ignored) { }
-        return template(c, max, url -> () -> getScreenManager().push(new DetailScreen(c, url)));
+        return template(c, max, c.getCarAppApiLevel(), url -> () -> getScreenManager().push(new DetailScreen(c, url)));
     }
 
     /** Monta la cuadrícula de minigráficas (también la usa la autoprueba sin coche). */
-    static Template template(android.content.Context c, int max,
+    static Template template(android.content.Context c, int max, int apiLevel,
                              java.util.function.IntFunction<androidx.car.app.model.OnClickListener> open) {
         Store st = Store.get(c);
         Map<Integer, Float> vals = st.values();
@@ -76,6 +76,16 @@ public class MiniChartsScreen extends Screen implements DefaultLifecycleObserver
                     .setOnClickListener(open.apply(url))
                     .build());
             n++;
+        }
+        if (apiLevel >= 8 && n > 0) {
+            // casillas grandes (nivel 8 de la API de coches)
+            androidx.car.app.model.GridSection.Builder sec = new androidx.car.app.model.GridSection.Builder()
+                    .setItemSize(androidx.car.app.model.GridSection.ITEM_SIZE_LARGE);
+            for (androidx.car.app.model.Item it : list.build().getItems()) sec.addItem((GridItem) it);
+            return new androidx.car.app.model.SectionedItemTemplate.Builder()
+                    .setHeader(new androidx.car.app.model.Header.Builder().setTitle("Último minuto").setStartHeaderAction(Action.BACK).build())
+                    .addSection(sec.build())
+                    .build();
         }
         if (n == 0) list.setNoItemsMessage("Todavía no hay datos");
         return new GridTemplate.Builder()

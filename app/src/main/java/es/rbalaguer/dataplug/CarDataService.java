@@ -30,6 +30,7 @@ public class CarDataService extends CarAppService {
             @NonNull
             @Override
             public Screen onCreateScreen(@NonNull Intent intent) {
+                CarService.log(getCarContext(), "Android Auto conectado · nivel de API del coche: " + getCarContext().getCarAppApiLevel());
                 return new ValuesScreen(getCarContext());
             }
         };

@@ -285,14 +285,26 @@ public class MainActivity extends Activity implements CarService.UiListener {
     /** Monta las pantallas de Android Auto sin coche para detectar errores de plantilla. */
     private void aaSelfTest() {
         androidx.car.app.model.OnClickListener noop = () -> { };
-        String[] names = {"lista", "detalle 1 min", "detalle 1 h", "minigráficas"};
+        if (Store.get(this).values().isEmpty()) {           // solo en depuración: datos de ejemplo
+            long t0 = System.currentTimeMillis() - 60_000L;
+            for (int k = 0; k < 60; k++) {
+                Store.get(this).put(Signals.URL_SPEED, (float) (60 + 15 * Math.sin(k / 6.0)), t0 + k * 1000L);
+                Store.get(this).put(0x00040000, (float) (2000 + 400 * Math.sin(k / 5.0)), t0 + k * 1000L);
+            }
+            Store.get(this).put(0x00040001, 90f, System.currentTimeMillis());
+            Store.get(this).put(0x00050001, 14.1f, System.currentTimeMillis());
+        }
+        String[] names = {"lista", "detalle 1 min", "detalle 1 h", "minigráficas", "detalle 1 min (API 8)", "detalle 1 h (API 8)", "minigráficas (API 8)"};
         for (int i = 0; i < names.length; i++) {
             try {
                 switch (i) {
                     case 0: ValuesScreen.template(this, 6, noop, noop, u -> noop); break;
                     case 1: DetailScreen.template(this, Signals.URL_SPEED, 60_000L, 7, sp -> noop); break;
                     case 2: DetailScreen.template(this, Signals.URL_SPEED, 3600_000L, 7, sp -> noop); break;
-                    default: MiniChartsScreen.template(this, 12, u -> noop); break;
+                    case 3: MiniChartsScreen.template(this, 12, 7, u -> noop); break;
+                    case 4: DetailScreen.template(this, Signals.URL_SPEED, 60_000L, 8, sp -> noop); break;
+                    case 5: DetailScreen.template(this, Signals.URL_SPEED, 3600_000L, 8, sp -> noop); break;
+                    default: MiniChartsScreen.template(this, 12, 8, u -> noop); break;
                 }
                 CarService.log(this, "Autoprueba Android Auto · " + names[i] + ": OK");
             } catch (Throwable e) {
