@@ -51,6 +51,9 @@ the **BT PIN printed on the dongle's label / box**.
 - **Unidentified data** section in the app: every object the dongle sends that is not in
   the catalogue yet, with its value, time and chart, plus the objects your car reports
   as "no data". Useful to identify them by comparing with the dashboard.
+- **Demo mode**: simulated trip data (in memory only, never stored or published) to try the
+  app and Android Auto without a DataPlug — *Probar modo demostración* on the phone, or the
+  *Demo* button in Android Auto when no PIN is configured.
 - **Diagnostics screen** (Settings → *Diagnóstico avanzado*) to explore the dongle:
   SDP/UUIDs, RFCOMM channels, a TLS cipher-suite scanner, PSK identity search, GATT…
 

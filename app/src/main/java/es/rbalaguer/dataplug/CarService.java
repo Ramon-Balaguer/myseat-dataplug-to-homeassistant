@@ -96,9 +96,11 @@ public class CarService extends Service {
         }
         String a = intent == null || intent.getAction() == null ? ACTION_CAR_ON : intent.getAction();
         switch (a) {
-            case ACTION_MANUAL: manual = true; ensureDongle(); break;
+            case ACTION_MANUAL: Demo.stop(this); manual = true; ensureDongle(); break;
             case ACTION_STOP: manual = false; carPresent = false; stopDongle(); break;
-            default: carPresent = true; ensureDongle(); break;
+            default:
+                if (Store.isDemo()) break;      // en demostración no se conecta al coche
+                carPresent = true; ensureDongle(); break;
         }
         return START_NOT_STICKY;
     }
@@ -205,21 +207,11 @@ public class CarService extends Service {
 
     /** Consumo instantáneo a partir del caudal de aire (g/s) y la velocidad. */
     private void computeConsumption(Store st, long now) {
-        Float maf = st.values().get(Signals.URL_MAF);
-        if (maf == null) return;
-        boolean diesel = "diesel".equals(Config.fuel(this));
-        // relación aire/combustible y densidad (g/L); en diésel es solo orientativo
-        double afr = diesel ? 22.0 : 14.7, density = diesel ? 832 : 745;
-        float lh = (float) (maf * 3600.0 / (afr * density));
-        st.put(Signals.CALC_LH, lh, now);
+        float[] r = Consumption.compute(this, st, now);
         UiListener u = ui;
-        if (u != null) u.onValue(Signals.CALC_LH, lh);
-        Float speed = st.values().get(Signals.URL_SPEED);
-        if (speed != null) {
-            // parado (≤ 3 km/h): el consumo por 100 km no tiene sentido y se publica 0
-            float l100 = speed > 3 ? Math.min(99.9f, lh / speed * 100f) : 0f;
-            st.put(Signals.CALC_L100, l100, now);
-            if (u != null) u.onValue(Signals.CALC_L100, l100);
+        if (u != null && r != null) {
+            u.onValue(Signals.CALC_LH, r[0]);
+            if (!Float.isNaN(r[1])) u.onValue(Signals.CALC_L100, r[1]);
         }
     }
 
@@ -281,7 +273,8 @@ public class CarService extends Service {
         while (running) {
             SystemClock.sleep(2000);
             long now = SystemClock.elapsedRealtime();
-            boolean active = dongleThread != null && dongleThread.isAlive();
+            boolean active = (dongleThread != null && dongleThread.isAlive()) || Store.isDemo();
+            if (Store.isDemo()) continue;   // la demostración no publica nada
             boolean pending = Store.get(this).dirty() || linkDirty;
             if (!active) {
                 if (idleSince == 0) idleSince = now;

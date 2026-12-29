@@ -60,8 +60,10 @@ public class MainActivity extends Activity implements CarService.UiListener {
     private DashboardView dash;
     private BackgroundView bgv;
     private TextView themeView;
+    private Button demoBtn;
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            if (Store.isDemo()) buildValues();
             if (dash != null) {
                 dash.update();
                 Float sp = dash.speed();
@@ -144,8 +146,14 @@ public class MainActivity extends Activity implements CarService.UiListener {
 
         c.addView(row(
                 btn("Conectar ahora", v -> { saveSettings(); CarService.start(this, CarService.ACTION_MANUAL); }),
-                btn("Desconectar", v -> CarService.start(this, CarService.ACTION_STOP)),
+                btn("Desconectar", v -> { Demo.stop(this); CarService.start(this, CarService.ACTION_STOP); }),
                 btn("Reconectar MQTT", v -> reconnectMqtt())));
+        demoBtn = btn("▶ Probar modo demostración (sin DataPlug)", v -> {
+            if (Store.isDemo()) Demo.stop(this); else Demo.start(this);
+            refreshStatus();
+            buildValues();
+        });
+        c.addView(row(demoBtn));
 
         c.addView(section("Todos los datos · toca uno para ver su histórico"));
         valuesBox = new LinearLayout(this);
@@ -246,6 +254,8 @@ public class MainActivity extends Activity implements CarService.UiListener {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             if (p.length >= 4) ci.putExtra("from", Long.parseLong(p[2])).putExtra("to", Long.parseLong(p[3]));
             startActivity(ci);
+        } else if (a.equals("demo")) {
+            Demo.start(this);
         } else if (a.equals("aatest")) {
             aaSelfTest();
         } else if (a.equals("manual")) CarService.start(this, CarService.ACTION_MANUAL);
@@ -478,7 +488,10 @@ public class MainActivity extends Activity implements CarService.UiListener {
     }
 
     private void refreshStatus() {
-        plugView.setText(CarService.instance != null ? CarService.plugStatus : "Esperando al coche");
+        plugView.setText(Store.isDemo() ? Demo.status()
+                : CarService.instance != null ? CarService.plugStatus
+                : Config.pin(this).isEmpty() ? "Sin DataPlug configurado · prueba el modo demostración" : "Esperando al coche");
+        if (demoBtn != null) demoBtn.setText(Store.isDemo() ? "■ Salir del modo demostración" : "▶ Probar modo demostración (sin DataPlug)");
         String mq;
         if (CarService.instance != null) {
             mq = CarService.mqttStatus;

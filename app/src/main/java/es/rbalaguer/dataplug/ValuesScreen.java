@@ -91,8 +91,10 @@ public class ValuesScreen extends Screen implements DefaultLifecycleObserver {
         return template(c, max,
                 () -> getScreenManager().push(new MiniChartsScreen(c)),
                 () -> {
-                    CarService.start(c, CarService.instance != null ? CarService.ACTION_STOP : CarService.ACTION_MANUAL);
-                    h.postDelayed(this::invalidate, 1500);
+                    if (Store.isDemo()) Demo.stop(c);
+                    else if (Config.pin(c).isEmpty()) Demo.start(c);
+                    else CarService.start(c, CarService.instance != null ? CarService.ACTION_STOP : CarService.ACTION_MANUAL);
+                    h.postDelayed(this::invalidate, 1200);
                 },
                 u -> () -> getScreenManager().push(new DetailScreen(c, u)));
     }
@@ -105,7 +107,9 @@ public class ValuesScreen extends Screen implements DefaultLifecycleObserver {
         Store st = Store.get(c);
         Map<Integer, Float> vals = st.values();
         ItemList.Builder list = new ItemList.Builder();
-        String status = CarService.instance != null ? CarService.plugStatus : "Esperando al coche";
+        String status = Store.isDemo() ? Demo.status()
+                : CarService.instance != null ? CarService.plugStatus
+                : Config.pin(c).isEmpty() ? "Sin DataPlug configurado · pulsa «Demo» para probar" : "Esperando al coche";
         long last = st.lastUpdate();
         list.addItem(new Row.Builder().setTitle(status)
                 .addText(last > 0 ? "Última lectura " + new SimpleDateFormat("dd/MM HH:mm", Locale.ROOT).format(new Date(last)) : "Sin datos todavía")
@@ -121,8 +125,11 @@ public class ValuesScreen extends Screen implements DefaultLifecycleObserver {
                     .build());
             n++;
         }
+        String label = Store.isDemo() ? "Salir demo"
+                : Config.pin(c).isEmpty() ? "Demo"
+                : CarService.instance != null ? "Desconectar" : "Conectar";
         Action connect = new Action.Builder()
-                .setTitle(CarService.instance != null ? "Desconectar" : "Conectar")
+                .setTitle(label)
                 .setOnClickListener(toggleConnect)
                 .build();
         return new ListTemplate.Builder()

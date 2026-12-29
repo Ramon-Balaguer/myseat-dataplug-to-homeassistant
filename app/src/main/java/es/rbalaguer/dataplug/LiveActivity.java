@@ -27,7 +27,7 @@ public class LiveActivity extends Activity {
             dash.update();
             Float s = dash.speed();
             bg.setSpeed(s == null ? 0 : s);
-            status.setText("●  " + (CarService.instance != null ? CarService.plugStatus : "Sin conexión con el coche"));
+            status.setText(Store.isDemo() ? Demo.status() : "●  " + (CarService.instance != null ? CarService.plugStatus : "Sin conexión con el coche"));
             h.postDelayed(this, 1000);
         }
     };

@@ -163,7 +163,7 @@ public class DashboardView extends LinearLayout {
     }
 
     private static String ecoText(Map<Integer, Float> v) {
-        boolean live = CarService.instance != null && CarService.plugStatus.contains("Conectado");
+        boolean live = Store.isDemo() || (CarService.instance != null && CarService.plugStatus.contains("Conectado"));
         if (live) {
             Float s = v.get(Signals.URL_SPEED), r = v.get(0x00040000), a = v.get(0x00040027);
             float sp = s == null ? 0 : s, rp = r == null ? 0 : r, ac = a == null ? 0 : a;
