@@ -83,3 +83,6 @@ jobs:
           tracks: ${{ inputs.track || 'internal' }}
           status: completed
           whatsNewDirectory: distribution/whatsnew
+          # Play no deja enviar a revisión desde la API mientras haya un problema de política
+          # pendiente: la versión se confirma y el envío a revisión se hace en Play Console.
+          changesNotSentForReview: true
