@@ -64,22 +64,17 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
         boolean minute = span <= 60_000L;
         if (apiLevel >= 8) {
             // Una única casilla «extra grande» con la gráfica: lo más grande que permite Android Auto
-            // la gráfica partida en 4 casillas seguidas; el texto de cada una hace de eje de tiempo
-            int parts = 4;
-            android.graphics.Bitmap[] slices = DetailChart.renderStrip(ThemeSpec.current(c), url, data, from, to, 640, 640, parts);
-            androidx.car.app.model.GridSection.Builder sec = new androidx.car.app.model.GridSection.Builder()
-                    .setItemSize(androidx.car.app.model.GridSection.ITEM_SIZE_EXTRA_LARGE);
-            for (int i = 0; i < parts; i++) {
-                long ago = span - span * i / parts;
-                String label = minute ? "−" + (ago / 1000) + " s" : "−" + (ago / 60_000) + " min";
-                androidx.car.app.model.GridItem.Builder gi = new androidx.car.app.model.GridItem.Builder()
-                        .setTitle(i == 0 && now != null ? Signals.fmtWithUnit(url, now) : label)
-                        .setImage(new CarIcon.Builder(IconCompat.createWithBitmap(slices[i])).build(),
-                                androidx.car.app.model.GridItem.IMAGE_TYPE_LARGE);
-                if (i == 0) gi.setText(label);
-                sec.addItem(gi.build());
-            }
-            androidx.car.app.model.GridSection section = sec.build();
+            androidx.car.app.model.CarIcon img = new CarIcon.Builder(IconCompat.createWithBitmap(
+                    DetailChart.render(ThemeSpec.current(c), url, data, from, to, 960, 640, true))).build();
+            androidx.car.app.model.GridItem item = new androidx.car.app.model.GridItem.Builder()
+                    .setTitle(now == null ? "Sin datos" : Signals.fmtWithUnit(url, now))
+                    .setText(minute ? "Último minuto" : "Última hora")
+                    .setImage(img, androidx.car.app.model.GridItem.IMAGE_TYPE_LARGE)
+                    .build();
+            androidx.car.app.model.GridSection section = new androidx.car.app.model.GridSection.Builder()
+                    .setItemSize(androidx.car.app.model.GridSection.ITEM_SIZE_EXTRA_LARGE)
+                    .addItem(item)
+                    .build();
             Action toggle = new Action.Builder()
                     .setIcon(new CarIcon.Builder(IconCompat.createWithResource(c, R.drawable.ic_time)).build())
                     .setTitle(minute ? "1 h" : "1 min")
