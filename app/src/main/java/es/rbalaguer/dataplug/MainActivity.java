@@ -329,7 +329,7 @@ public class MainActivity extends Activity implements CarService.UiListener {
                 fake.add(new double[]{now - 60_000L + k * 1000L, 62 + 18 * Math.sin(k / 6.0) + 6 * Math.sin(k / 2.3)});
             }
             for (ThemeSpec t : ThemeSpec.ALL) {
-                android.graphics.Bitmap bmp = DetailChart.render(t, Signals.URL_SPEED, fake, now - 60_000L, now, 1280, 880);
+                android.graphics.Bitmap bmp = DetailChart.render(t, Signals.URL_SPEED, fake, now - 60_000L, now, 960, 640, true);
                 try (java.io.FileOutputStream fo = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "aa-detalle-" + t.id + ".png"))) {
                     bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fo);
                 }

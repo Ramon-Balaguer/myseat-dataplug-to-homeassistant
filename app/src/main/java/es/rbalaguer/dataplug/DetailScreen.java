@@ -65,9 +65,9 @@ public class DetailScreen extends Screen implements DefaultLifecycleObserver {
         if (apiLevel >= 8) {
             // Una única casilla «extra grande» con la gráfica: lo más grande que permite Android Auto
             androidx.car.app.model.CarIcon img = new CarIcon.Builder(IconCompat.createWithBitmap(
-                    DetailChart.render(ThemeSpec.current(c), url, data, from, to, 1280, 880))).build();
+                    DetailChart.render(ThemeSpec.current(c), url, data, from, to, 960, 640, true))).build();
             androidx.car.app.model.GridItem item = new androidx.car.app.model.GridItem.Builder()
-                    .setTitle(now == null ? "Sin datos" : "Ahora " + Signals.fmtWithUnit(url, now))
+                    .setTitle(now == null ? "Sin datos" : Signals.fmtWithUnit(url, now))
                     .setText(minute ? "Último minuto" : "Última hora")
                     .setImage(img, androidx.car.app.model.GridItem.IMAGE_TYPE_LARGE)
                     .build();

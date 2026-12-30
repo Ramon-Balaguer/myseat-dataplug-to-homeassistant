@@ -19,6 +19,14 @@ public final class DetailChart {
     private DetailChart() { }
 
     public static Bitmap render(ThemeSpec t, int url, List<double[]> data, long from, long to, int w, int h) {
+        return render(t, url, data, from, to, w, h, false);
+    }
+
+    /**
+     * @param tile imagen pensada para la casilla pequeña de Android Auto: número muy grande,
+     *             línea gruesa y sin etiquetas de tiempo (no se leerían).
+     */
+    public static Bitmap render(ThemeSpec t, int url, List<double[]> data, long from, long to, int w, int h, boolean tile) {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         float d = w / 820f;                       // escala respecto a la maqueta
@@ -26,8 +34,8 @@ public final class DetailChart {
 
         Signals.Sig sig = Signals.get(url);
         String unit = sig == null ? "" : sig.unit;
-        float big = 96 * d;
-        float pl = 24 * d, pr = 24 * d, pt = big * 1.9f + 20 * d, pb = 44 * d;
+        float big = tile ? h * 0.30f : 96 * d;
+        float pl = 24 * d, pr = 24 * d, pt = tile ? big * 1.35f + 18 * d : big * 1.9f + 20 * d, pb = tile ? 22 * d : 44 * d;
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -91,11 +99,11 @@ public final class DetailChart {
             p.setAlpha(255);
         }
         p.setColor(t.series);
-        p.setStrokeWidth(4 * d);
+        p.setStrokeWidth((tile ? 9 : 4) * d);
         c.drawPath(line, p);
         p.setStyle(Paint.Style.FILL);
         p.setColor(t.seriesEnd);
-        c.drawCircle(endX, lastY, 9 * d, p);
+        c.drawCircle(endX, lastY, (tile ? 16 : 9) * d, p);
 
         // valor actual en grande (esquina superior izquierda)
         double now = data.get(data.size() - 1)[1];
@@ -116,10 +124,11 @@ public final class DetailChart {
         // mín / máx (esquina superior derecha)
         txt.setTypeface(Typeface.DEFAULT);
         txt.setColor(t.text2);
-        txt.setTextSize(big * 0.3f);
+        txt.setTextSize(big * (tile ? 0.36f : 0.3f));
         txt.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("máx " + Signals.fmtEs(url, vmax), w - pr, big * 0.55f, txt);
-        c.drawText("mín " + Signals.fmtEs(url, vmin), w - pr, big * 0.95f, txt);
+        c.drawText("máx " + Signals.fmtEs(url, vmax), w - pr, big * (tile ? 0.5f : 0.55f), txt);
+        c.drawText("mín " + Signals.fmtEs(url, vmin), w - pr, big * (tile ? 0.98f : 0.95f), txt);
+        if (tile) return b;
 
         // eje de tiempo
         txt.setTextSize(20 * d);

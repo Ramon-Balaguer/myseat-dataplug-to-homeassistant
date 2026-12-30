@@ -110,7 +110,7 @@ public final class Signals {
 
     public static String fmtWithUnit(int url, double v) {
         Sig s = get(url);
-        return fmt(v) + (s == null || s.unit.isEmpty() ? "" : " " + s.unit);
+        return fmtEs(url, v) + (s == null || s.unit.isEmpty() ? "" : " " + s.unit);
     }
 
     private Signals() { }
