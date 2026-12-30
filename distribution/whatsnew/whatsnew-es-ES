@@ -1,3 +1,3 @@
 • Nuevo modo demostración: prueba la app y Android Auto con datos simulados, sin DataPlug.
-• Android Auto: gráfica de detalle pensada para su casilla, con el número muy grande y la línea más gruesa.
+• Android Auto: la gráfica de detalle se reparte en 4 casillas seguidas para verse más grande, con el número muy grande y la línea más gruesa.
 • Números con coma decimal y decimales según el dato en toda la app.

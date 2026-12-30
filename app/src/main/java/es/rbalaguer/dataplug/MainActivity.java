@@ -328,6 +328,12 @@ public class MainActivity extends Activity implements CarService.UiListener {
             for (int k = 0; k < 60; k++) {
                 fake.add(new double[]{now - 60_000L + k * 1000L, 62 + 18 * Math.sin(k / 6.0) + 6 * Math.sin(k / 2.3)});
             }
+            android.graphics.Bitmap[] parts = DetailChart.renderStrip(ThemeSpec.current(this), Signals.URL_SPEED, fake, now - 60_000L, now, 640, 640, 4);
+            for (int k = 0; k < parts.length; k++) {
+                try (java.io.FileOutputStream fo = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "aa-trozo-" + k + ".png"))) {
+                    parts[k].compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fo);
+                }
+            }
             for (ThemeSpec t : ThemeSpec.ALL) {
                 android.graphics.Bitmap bmp = DetailChart.render(t, Signals.URL_SPEED, fake, now - 60_000L, now, 960, 640, true);
                 try (java.io.FileOutputStream fo = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "aa-detalle-" + t.id + ".png"))) {

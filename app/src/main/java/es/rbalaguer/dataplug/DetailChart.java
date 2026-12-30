@@ -23,14 +23,35 @@ public final class DetailChart {
     }
 
     /**
+     * Gráfica partida en {@code n} trozos para ponerlos en casillas seguidas de Android Auto:
+     * se dibuja a lo ancho y se corta en vertical. El número va en el primer trozo y mín/máx en el último.
+     */
+    public static Bitmap[] renderStrip(ThemeSpec t, int url, List<double[]> data, long from, long to, int sliceW, int h, int n) {
+        Bitmap full = render(t, url, data, from, to, sliceW * n, h, true, sliceW);
+        Bitmap[] out = new Bitmap[n];
+        for (int i = 0; i < n; i++) out[i] = Bitmap.createBitmap(full, i * sliceW, 0, sliceW, h);
+        return out;
+    }
+
+    public static Bitmap render(ThemeSpec t, int url, List<double[]> data, long from, long to, int w, int h, boolean tile) {
+        return render(t, url, data, from, to, w, h, tile, w);
+    }
+
+    /**
      * @param tile imagen pensada para la casilla pequeña de Android Auto: número muy grande,
      *             línea gruesa y sin etiquetas de tiempo (no se leerían).
      */
-    public static Bitmap render(ThemeSpec t, int url, List<double[]> data, long from, long to, int w, int h, boolean tile) {
+    private static Bitmap render(ThemeSpec t, int url, List<double[]> data, long from, long to, int w, int h, boolean tile, int unitW) {
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
-        float d = w / 820f;                       // escala respecto a la maqueta
-        MiniGauge.paintTile(c, t, w, h, d * 1.2f);
+        float d = unitW / 820f;                   // escala respecto a la maqueta (por casilla)
+        if (unitW == w) MiniGauge.paintTile(c, t, w, h, d * 1.2f);
+        else for (int i = 0; i * unitW < w; i++) {      // una baldosa por casilla
+            c.save();
+            c.translate(i * unitW, 0);
+            MiniGauge.paintTile(c, t, unitW, h, d * 1.2f);
+            c.restore();
+        }
 
         Signals.Sig sig = Signals.get(url);
         String unit = sig == null ? "" : sig.unit;
